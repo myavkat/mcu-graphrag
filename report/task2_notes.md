@@ -74,16 +74,30 @@ which the query then reports as a single violation row before it is deleted.
 
 ## Inference rule output (≥ 3 new relationships, required)
 
-Both rules mark every created edge with `inferred: true`:
+Both rules mark every created edge with `inferred: true`. **Actual counts from
+the run on the group's Neo4j Aura instance:**
 
-- **`COSTAR_OF`** — `(x)-[:APPEARED_IN]->(f:Film)<-[:APPEARED_IN]-(y)`. Produces
-  tens of edges (e.g. 12 characters share *The Avengers* alone, giving 66 pairs
-  for that film before de-duplication). Each edge records `films` / `film_count`.
-- **`TEAMMATE_OF`** — `(x)-[:MEMBER_OF]->(o:Organization)<-[:MEMBER_OF]-(y)`.
-  Produces the intra-team pairs for the Avengers (15), S.H.I.E.L.D. (6),
-  Stark Industries (6), Hydra (1) and the Howling Commandos (1). Each edge
-  records the shared `teams`.
+- **`COSTAR_OF`** — `(x)-[:APPEARED_IN]->(f:Film)<-[:APPEARED_IN]-(y)` →
+  **116 relationships**. Each edge records `films` / `film_count`.
+- **`TEAMMATE_OF`** — `(x)-[:MEMBER_OF]->(o:Organization)<-[:MEMBER_OF]-(y)` →
+  **28 relationships** (Avengers, S.H.I.E.L.D., Stark Industries, Hydra, Howling
+  Commandos). Each edge records the shared `teams`.
 
-Verification query (end of `04_inference_rules.cypher`):
-`MATCH ()-[r]->() WHERE r.inferred = true RETURN type(r), count(*)` — both counts
-are well above the required minimum of 3.
+Both are far above the required minimum of 3.
+
+## Verified run (group's Neo4j Aura instance)
+
+The whole Task 2 pipeline was executed end-to-end and verified:
+
+- Ontology loaded via rdflib-neo4j → 75 triples imported (8 class + 14 property nodes).
+- `INSTANCE_OF`: all **45** LPG nodes linked to their class (0 unlinked).
+- Domain/range check: **0 violations**. Verified the query works by temporarily
+  injecting `Film -MEMBER_OF-> Artifact`, which it flagged
+  (`domain_violated=true, range_violated=true`), then removing it.
+- Inference: **116 `COSTAR_OF` + 28 `TEAMMATE_OF`** edges (`inferred: true`), which
+  also pass the domain/range check.
+- Before/after query result — `Tony Stark -[:TEAMMATE_OF]- ...`:
+  Bruce Banner, Clint Barton, Natasha Romanoff, Steve Rogers, Thor (Avengers);
+  Howard Stark, Obadiah Stane, Pepper Potts (Stark Industries).
+- Final graph: **67 nodes, 311 relationships** (45 LPG + 22 ontology nodes;
+  91 explicit + 45 INSTANCE_OF + 144 inferred + 31 ontology relationships).

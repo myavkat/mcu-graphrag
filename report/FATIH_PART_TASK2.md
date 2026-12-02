@@ -29,8 +29,16 @@ instance links, a validation check, and an inference rule.
 "Who are Tony Stark's teammates?" — impossible in the LPG (only `MEMBER_OF` edges
 to an `Organization`). After the `TEAMMATE_OF` inference rule, it is answerable.
 
-## Status / next step
+## Status — done & verified ✅
 
-Code is complete. It still needs to be **run once on the Neo4j instance that
-holds the Task 1 LPG** to capture the screenshots for the report (see README →
-"Running Task 2"). Part 3 (GraphRAG chatbot) is not part of my scope.
+Ran the whole pipeline on the group's Neo4j Aura instance (the one holding the
+Task 1 LPG):
+
+- Ontology loaded via rdflib-neo4j (75 triples).
+- `INSTANCE_OF`: all 45 LPG nodes linked to their class (0 unlinked).
+- Domain/range check: **0 violations** (and confirmed it flags an injected bad edge).
+- Inference: **116 `COSTAR_OF` + 28 `TEAMMATE_OF`** edges (`inferred: true`).
+- Final graph: 67 nodes, 311 relationships.
+
+Full results in `report/task2_notes.md`. Part 3 (GraphRAG chatbot) is not part
+of my scope.
