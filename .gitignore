@@ -18,3 +18,4 @@ Thumbs.db
 *.synctex.gz
 *.toc
 *.xdv
+.venv_tmp/

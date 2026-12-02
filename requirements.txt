@@ -1,0 +1,4 @@
+# INF 528 – Assignment #4 – Task 2 (Ontology & Inference Layer)
+rdflib>=7.0
+rdflib-neo4j>=1.1
+neo4j>=5.14

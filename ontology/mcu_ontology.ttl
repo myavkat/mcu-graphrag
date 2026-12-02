@@ -1,0 +1,101 @@
+@prefix mcu: <http://mcu.example.org/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+mcu:Ally a rdfs:Class ;
+    rdfs:label "Ally" ;
+    rdfs:subClassOf mcu:Character .
+
+mcu:Artifact a rdfs:Class ;
+    rdfs:label "Artifact" .
+
+mcu:Character a rdfs:Class ;
+    rdfs:label "Character" .
+
+mcu:Director a rdfs:Class ;
+    rdfs:label "Director" .
+
+mcu:Film a rdfs:Class ;
+    rdfs:label "Film" .
+
+mcu:Hero a rdfs:Class ;
+    rdfs:label "Hero" ;
+    rdfs:subClassOf mcu:Character .
+
+mcu:Organization a rdfs:Class ;
+    rdfs:label "Organization" .
+
+mcu:Villain a rdfs:Class ;
+    rdfs:label "Villain" ;
+    rdfs:subClassOf mcu:Character .
+
+mcu:ALLIED_WITH a rdf:Property ;
+    rdfs:label "ALLIED_WITH" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Organization .
+
+mcu:APPEARED_IN a rdf:Property ;
+    rdfs:label "APPEARED_IN" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Film .
+
+mcu:BROTHER_OF a rdf:Property ;
+    rdfs:label "BROTHER_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:COSTAR_OF a rdf:Property ;
+    rdfs:label "COSTAR_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:CREATED a rdf:Property ;
+    rdfs:label "CREATED" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Artifact .
+
+mcu:DIRECTED a rdf:Property ;
+    rdfs:label "DIRECTED" ;
+    rdfs:domain mcu:Director ;
+    rdfs:range mcu:Film .
+
+mcu:FEATURED_IN a rdf:Property ;
+    rdfs:label "FEATURED_IN" ;
+    rdfs:domain mcu:Artifact ;
+    rdfs:range mcu:Film .
+
+mcu:FOUGHT a rdf:Property ;
+    rdfs:label "FOUGHT" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:KILLED a rdf:Property ;
+    rdfs:label "KILLED" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:MEMBER_OF a rdf:Property ;
+    rdfs:label "MEMBER_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Organization .
+
+mcu:PARENT_OF a rdf:Property ;
+    rdfs:label "PARENT_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:STOLE a rdf:Property ;
+    rdfs:label "STOLE" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Artifact .
+
+mcu:TEAMMATE_OF a rdf:Property ;
+    rdfs:label "TEAMMATE_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:WIELDS a rdf:Property ;
+    rdfs:label "WIELDS" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Artifact .
+
