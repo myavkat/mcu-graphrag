@@ -8,6 +8,7 @@ INF 528 – Assignment #4: Knowledge Graph Construction (`LPG + Ontology + Infer
 - `cypher/` — Neo4j Cypher scripts
 - `ontology/` — RDFS ontology (Turtle) and the rdflib/rdflib-neo4j loader
 - `report/` — Report notes and deliverables
+- [`MCU_GraphRAG.ipynb`](MCU_GraphRAG.ipynb) — Google Colab chatbot and five test cases
 
 ## Running Task 1 (LPG)
 
@@ -36,3 +37,11 @@ Run `cypher/01_lpg_create.cypher` in Neo4j Browser or Aura to create the 45-node
    - `cypher/04_inference_rules.cypher` — materialises `COSTAR_OF` / `TEAMMATE_OF` (marked `inferred: true`).
 
 See `report/task2_notes.md` for the before/after answers and the domain/range result.
+
+## Running Task 3 (GraphRAG Chatbot)
+
+1. Open [`MCU_GraphRAG.ipynb`](MCU_GraphRAG.ipynb) in Google Colab. Use a Neo4j database with Tasks 1 and 2 already loaded.
+2. In Colab Secrets (the key icon), add `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`, and `OPENROUTER_API_KEY`. Enable notebook access for each secret. Credentials for reproducing the tests can be provided privately upon request.
+3. Run the setup and chatbot cells, then run the five test cells. To ask a new question, call `ask("Your question")` in a new cell.
+
+The chatbot uses the same OpenRouter model for Cypher generation and answer generation. Each test displays the question, Cypher, raw Neo4j result, and answer with explicit or inferred relationship provenance. The five tests cover relationship lookup, entity information, path finding, listing, and comparison.
