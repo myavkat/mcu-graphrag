@@ -1,0 +1,617 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\usepackage[scaled=0.86]{zi4}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+
+% Palette (standing presentation preferences)
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{accent}{HTML}{B45309}
+\definecolor{soft}{HTML}{F3EEE5}
+\definecolor{border}{HTML}{D6CFC2}
+\definecolor{codebg}{HTML}{F8F6F2}
+\definecolor{errtint}{HTML}{FDF2F2}
+\definecolor{errborder}{HTML}{B91C1C}
+
+% Base Beamer styling
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+
+% Frame title: bold with thin accent rule flush to text, clear of descenders
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.16cm}%
+  \begin{minipage}{\textwidth}%
+    {\fontsize{16}{18}\selectfont\bfseries\color{ink}\insertframetitle\par}%
+    \vspace{0.10cm}%
+    {\color{accent}\hrule height 0.9pt}%
+  \end{minipage}%
+  \vspace{0.08cm}%
+}
+
+% Footline: deck title and page number only (no author name)
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=0.52cm,dp=0.20cm,leftskip=0.85cm,rightskip=0.85cm]{footline}%
+      \fontsize{7.5}{9}\selectfont\color{muted}%
+      MCU Phase 1 Knowledge Graph and GraphRAG%
+      \hfill%
+      \insertframenumber/\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+}
+
+% Reusable soft card (equal height, top-aligned content)
+\newcommand{\softcard}[3]{%
+  \begin{tikzpicture}[baseline=(box.north)]
+    \node[
+      draw=border,
+      line width=0.5pt,
+      fill=soft,
+      rounded corners=2.5pt,
+      inner sep=8pt,
+      anchor=north west
+    ] (box) {\begin{minipage}[t][\dimexpr#2-16pt\relax][t]{#1}\raggedright #3\end{minipage}};
+  \end{tikzpicture}%
+}
+
+% Accent-left-bordered card for highlighted blocks (equal height, top-aligned)
+\newcommand{\accentcard}[3]{%
+  \begin{tikzpicture}[baseline=(box.north)]
+    \node[
+      draw=border,
+      line width=0.5pt,
+      fill=soft,
+      rounded corners=2.5pt,
+      inner sep=8pt,
+      anchor=north west
+    ] (box) {\begin{minipage}[t][\dimexpr#2-16pt\relax][t]{#1}\raggedright #3\end{minipage}};
+    \draw[accent, line width=2.2pt]
+      ([xshift=1.1pt,yshift=-1.5pt]box.north west) -- ([xshift=1.1pt,yshift=1.5pt]box.south west);
+  \end{tikzpicture}%
+}
+
+% Code card (warm light background)
+\newcommand{\codecard}[3]{%
+  \begin{tikzpicture}
+    \node[
+      draw=border,
+      line width=0.5pt,
+      fill=codebg,
+      rounded corners=2pt,
+      text width=#1,
+      minimum height=#2,
+      inner sep=7pt,
+      align=flush left,
+      anchor=north west
+    ] {#3};
+  \end{tikzpicture}%
+}
+
+% Screenshot slot: loads assets/#1 if present, else clean TODO placeholder
+% Args: {filename}{width}{height}{short caption <=3 words}{capture hint}
+\newcommand{\screenshotbox}[5]{%
+  \begin{minipage}[t]{#2}%
+    \centering%
+    \IfFileExists{assets/#1}{%
+      \includegraphics[width=#2,height=#3,keepaspectratio]{assets/#1}%
+    }{%
+      \begin{tikzpicture}
+        \node[
+          draw=muted,
+          dashed,
+          line width=0.7pt,
+          fill=soft,
+          rounded corners=2.5pt,
+          minimum width=\dimexpr#2-1.2pt\relax,
+          minimum height=#3,
+          text width=\dimexpr#2-16pt\relax,
+          align=center,
+          inner sep=6pt
+        ] {%
+          {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}[SCREENSHOT TO BE ADDED]}\\[4pt]
+          {\fontsize{7.5}{9}\selectfont\ttfamily\color{muted}assets/\detokenize{#1}}\\[4pt]
+          {\fontsize{7.5}{9.5}\selectfont\color{muted}#5}%
+        };
+      \end{tikzpicture}%
+    }\par\vspace{3pt}%
+    {\fontsize{8}{9.5}\selectfont\color{muted}#4}%
+  \end{minipage}%
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: TITLE
+% ==============================================================================
+\begin{frame}[plain]
+  \vspace*{1.6cm}
+  \begin{minipage}{13.6cm}
+    {\fontsize{24}{29}\selectfont\bfseries\color{ink}MCU Phase 1 Knowledge Graph and GraphRAG Chatbot\par}
+    \vspace{0.35cm}
+    {\color{accent}\hrule height 1.4pt}
+    \vspace{0.45cm}
+    {\fontsize{13}{16}\selectfont\color{ink}LPG + Ontology + Inference = Knowledge Graph\par}
+    \vspace{0.9cm}
+    {\fontsize{10}{13}\selectfont\color{ink}Mehmet Yavuz Katranc\i, Asude Hazal Peker, Fatih \c{C}ak\i c\i\par}
+    \vspace{0.28cm}
+    {\fontsize{9.5}{12}\selectfont\color{muted}INF 528 - Assignment 4 \quad|\quad Group 3 (MCU Phase 1) \quad|\quad 8 December 2026\par}
+  \end{minipage}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: OVERVIEW
+% ==============================================================================
+\begin{frame}{Overview}
+  \vspace{0.35cm}
+  \noindent
+  \softcard{2.75cm}{4.6cm}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{accent}1}\\[4pt]
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{ink}Labeled Property Graph}\\[8pt]
+    {\fontsize{8.8}{11.5}\selectfont\color{ink}%
+      5 Wikipedia pages\\[3pt]
+      45 nodes, 91 edges\\[3pt]
+      Explicit Cypher queries%
+    }%
+  }\hspace{0.20cm}%
+  \softcard{2.75cm}{4.6cm}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{accent}2}\\[4pt]
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{ink}Ontology and Inference}\\[8pt]
+    {\fontsize{8.8}{11.5}\selectfont\color{ink}%
+      RDFS via \texttt{rdflib-neo4j}\\[3pt]
+      Domain/range validation\\[3pt]
+      2 inference rules%
+    }%
+  }\hspace{0.20cm}%
+  \softcard{2.75cm}{4.6cm}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{accent}3}\\[4pt]
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{ink}LPG vs KG}\\[8pt]
+    {\fontsize{8.8}{11.5}\selectfont\color{ink}%
+      45 to 67 nodes\\[3pt]
+      91 to 311 edges\\[3pt]
+      Before/after query%
+    }%
+  }\hspace{0.20cm}%
+  \softcard{2.75cm}{4.6cm}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{accent}4}\\[4pt]
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{ink}GraphRAG Chatbot}\\[8pt]
+    {\fontsize{8.8}{11.5}\selectfont\color{ink}%
+      Text2Cypher pipeline\\[3pt]
+      \texttt{EXPLAIN} safety gate\\[3pt]
+      5 tested query types%
+    }%
+  }
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: SOURCE CORPUS AND LPG
+% ==============================================================================
+\begin{frame}{Source Corpus and LPG}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{5.9cm}
+      {\fontsize{9.5}{12}\selectfont\bfseries\color{ink}Wikipedia pages pulled (2008-12)}\\[5pt]
+      {\fontsize{8.8}{12}\selectfont\color{ink}%
+        1. \textit{Marvel Cinematic Universe: Phase One}\\
+        2. \textit{Iron Man (2008 film)}\\
+        3. \textit{Thor (film)}\\
+        4. \textit{Captain America: The First Avenger}\\
+        5. \textit{The Avengers (2012 film)}%
+      }\\[10pt]
+      \softcard{5.3cm}{2.5cm}{%
+        {\fontsize{9}{11.5}\selectfont\bfseries\color{ink}LPG inventory (\texttt{01\_lpg\_create.cypher})}\\[4pt]
+        {\fontsize{8.5}{11.5}\selectfont\color{ink}%
+          \textbf{45 nodes:} 8 Hero, 7 Ally, 7 Villain, 7 Organization, 6 Film, 5 Director, 5 Artifact\\[3pt]
+          \textbf{91 edges:} 12 explicit relationship types%
+        }%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{7.9cm}
+      \screenshotbox{01_lpg_graph.png}{7.8cm}{5.5cm}{Phase 1 LPG}{Neo4j Aura graph view of the 45-node, 91-edge LPG before ontology loading}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: LPG QUERIES
+% ==============================================================================
+\begin{frame}{LPG Queries}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.9cm}
+      \softcard{6.2cm}{6.1cm}{%
+        {\fontsize{9.5}{12}\selectfont\bfseries\color{ink}Explicit queries}\\[5pt]
+        {\fontsize{7.8}{9.8}\selectfont\ttfamily\color{ink}MATCH (d:Director)-[:DIRECTED]->(:Film \{name:'Thor'\}) RETURN d.name}\\[2pt]
+        {\fontsize{8.5}{10.5}\selectfont\color{muted}-> }\textbf{\fontsize{8.5}{10.5}\selectfont\color{ink}Kenneth Branagh}\\[5pt]
+        {\fontsize{7.8}{9.8}\selectfont\ttfamily\color{ink}MATCH (:Hero \{name:'Thor'\})-[:WIELDS]->(a) RETURN a.name}\\[2pt]
+        {\fontsize{8.5}{10.5}\selectfont\color{muted}-> }\textbf{\fontsize{8.5}{10.5}\selectfont\color{ink}Mjolnir}\\[5pt]
+        {\fontsize{7.8}{9.8}\selectfont\ttfamily\color{ink}MATCH (c)-[:MEMBER\_OF]->(:Organization \{name:'Avengers'\}) RETURN c.name}\\[2pt]
+        {\fontsize{8.5}{10.5}\selectfont\color{muted}-> }\textbf{\fontsize{8.5}{10.5}\selectfont\color{ink}Tony Stark, Bruce Banner, Thor, Steve Rogers, Natasha Romanoff, Clint Barton}%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{6.9cm}
+      \accentcard{6.2cm}{6.1cm}{%
+        {\fontsize{9.5}{12}\selectfont\bfseries\color{ink}Derived query}\\[6pt]
+        {\fontsize{8.2}{11}\selectfont\ttfamily\color{ink}MATCH (:Hero \{name:'Tony Stark'\})-[:TEAMMATE\_OF]-(m)\\RETURN m.name}\\[10pt]
+        {\fontsize{11}{13}\selectfont\bfseries\color{accent}0 rows}\\[12pt]
+        {\fontsize{8.8}{12}\selectfont\color{ink}%
+          \texttt{MEMBER\_OF} links characters to organizations only.\\[5pt]
+          No \texttt{TEAMMATE\_OF} edge, no \texttt{COSTAR\_OF} edge, and no \texttt{Character} superclass exist in the LPG.%
+        }%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: RDFS ONTOLOGY
+% ==============================================================================
+\begin{frame}{RDFS Ontology}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{7.4cm}
+      \screenshotbox{02_ontology_graph.png}{7.3cm}{4.55cm}{RDFS ontology graph}{}\par\vspace{4pt}
+      {\fontsize{8.3}{10.5}\selectfont\color{ink}%
+        Loaded via \texttt{rdflib-neo4j}: \textbf{75 triples} (8 classes, 14 properties) + \textbf{45 \texttt{INSTANCE\_OF}} links.%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{6.4cm}
+      \codecard{5.75cm}{2.6cm}{%
+        {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}\texttt{ontology/mcu\_ontology.ttl} (excerpt)}\\[3pt]
+        {\fontsize{7.4}{9.0}\selectfont\ttfamily\color{ink}%
+          mcu:Character a rdfs:Class .\\
+          mcu:Hero a rdfs:Class ; rdfs:subClassOf mcu:Character .\\
+          mcu:Ally a rdfs:Class ; rdfs:subClassOf mcu:Character .\\
+          mcu:Villain a rdfs:Class ; rdfs:subClassOf mcu:Character .\\[3pt]
+          mcu:APPEARED\_IN a rdf:Property ;\\
+          \quad rdfs:domain mcu:Character ; rdfs:range mcu:Film .\\
+          mcu:DIRECTED a rdf:Property ;\\
+          \quad rdfs:domain mcu:Director ; rdfs:range mcu:Film .%
+        }%
+      }\par\vspace{4pt}
+      {\fontsize{8.2}{10.2}\selectfont\color{muted}%
+        Standalone classes: \texttt{Director}, \texttt{Film}, \texttt{Organization}, \texttt{Artifact}. Local names match LPG labels and edge types.%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: DOMAIN AND RANGE VALIDATION
+% ==============================================================================
+\begin{frame}{Domain and Range Validation}
+  \noindent{\fontsize{8.6}{10.5}\selectfont\color{ink}%
+    \texttt{03\_domain\_range\_check.cypher} checks \texttt{(:INSTANCE\_OF)->()-[:subClassOf*0..]->(dom|rng)} on every edge.%
+  }\par\vspace{8pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.5cm}
+      \screenshotbox{03_validation_zero.png}{6.4cm}{3.2cm}{Zero violations output}{}\par\vspace{6pt}
+      {\fontsize{8.5}{11}\selectfont\color{ink}Full graph (91 explicit + 144 inferred edges): \textbf{0 rows}.}
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{7.3cm}
+      \screenshotbox{04a_inject_edge.png}{7.2cm}{1.2cm}{Injected illegal edge}{}\par\vspace{6pt}
+      \screenshotbox{04_validation_injected.png}{7.2cm}{1.6cm}{Injected violation output}{}\par\vspace{6pt}
+      {\fontsize{8.5}{11}\selectfont\color{ink}Flagged \texttt{domain\_violated: TRUE}, \texttt{range\_violated: TRUE}; edge deleted after check.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: INFERENCE RULES
+% ==============================================================================
+\begin{frame}{Inference Rules}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.4cm}
+      \codecard{5.9cm}{2.5cm}{%
+        {\fontsize{9}{11}\selectfont\bfseries\color{ink}\texttt{COSTAR\_OF} \hfill \color{accent}+116 edges}\\[4pt]
+        {\fontsize{7.5}{9.8}\selectfont\ttfamily\color{ink}%
+          MATCH (a)-[:APPEARED\_IN]->(f:Film)\\
+          \qquad <-[:APPEARED\_IN]-(b)\\
+          WHERE a.name < b.name\\
+          WITH a, b, collect(DISTINCT f.name) AS films\\
+          MERGE (a)-[c:COSTAR\_OF]->(b)\\
+          SET c.inferred = true, c.films = films%
+        }%
+      }\\[8pt]
+      \codecard{5.9cm}{2.5cm}{%
+        {\fontsize{9}{11}\selectfont\bfseries\color{ink}\texttt{TEAMMATE\_OF} \hfill \color{accent}+28 edges}\\[4pt]
+        {\fontsize{7.5}{9.8}\selectfont\ttfamily\color{ink}%
+          MATCH (a)-[:MEMBER\_OF]->(o:Organization)\\
+          \qquad <-[:MEMBER\_OF]-(b)\\
+          WHERE a.name < b.name\\
+          WITH a, b, collect(DISTINCT o.name) AS teams\\
+          MERGE (a)-[t:TEAMMATE\_OF]->(b)\\
+          SET t.inferred = true, t.teams = teams%
+        }%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{7.4cm}
+      \screenshotbox{05_inferred_teammates.png}{7.3cm}{5.55cm}{Inferred teammate edges}{}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: LPG VS KG
+% ==============================================================================
+\begin{frame}{LPG vs KG}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.4cm}
+      {\fontsize{9.5}{12}\selectfont\bfseries\color{ink}Graph size before and after}\\[8pt]
+      \begin{tikzpicture}[xscale=0.0118, yscale=0.74]
+        % Bars
+        \fill[muted!55] (0,3.1) rectangle (45,3.7);
+        \node[anchor=east, font=\fontsize{8.5}{10}\selectfont, color=ink] at (-8,3.4) {LPG nodes};
+        \node[anchor=west, font=\fontsize{8.5}{10}\selectfont\bfseries, color=ink] at (49,3.4) {45};
+
+        \fill[accent] (0,2.1) rectangle (67,2.7);
+        \node[anchor=east, font=\fontsize{8.5}{10}\selectfont, color=ink] at (-8,2.4) {KG nodes};
+        \node[anchor=west, font=\fontsize{8.5}{10}\selectfont\bfseries, color=ink] at (71,2.4) {67};
+
+        \fill[muted!55] (0,1.1) rectangle (91,1.7);
+        \node[anchor=east, font=\fontsize{8.5}{10}\selectfont, color=ink] at (-8,1.4) {LPG edges};
+        \node[anchor=west, font=\fontsize{8.5}{10}\selectfont\bfseries, color=ink] at (95,1.4) {91};
+
+        \fill[accent] (0,0.1) rectangle (311,0.7);
+        \node[anchor=east, font=\fontsize{8.5}{10}\selectfont, color=ink] at (-8,0.4) {KG edges};
+        \node[anchor=west, font=\fontsize{8.5}{10}\selectfont\bfseries, color=ink] at (315,0.4) {311};
+
+        % Axis
+        \draw[ink, line width=0.5pt] (0,-0.25) -- (340,-0.25);
+        \foreach \x in {0,100,200,300} {
+          \draw[ink, line width=0.5pt] (\x,-0.25) -- (\x,-0.42);
+          \node[anchor=north, font=\fontsize{7.5}{9}\selectfont, color=muted] at (\x,-0.45) {\x};
+        }
+        \node[anchor=north, font=\fontsize{7.5}{9}\selectfont, color=muted] at (170,-0.95) {Count (0 to 340)};
+      \end{tikzpicture}\\[4pt]
+      {\fontsize{8}{10.5}\selectfont\color{ink}%
+        KG breakdown: 45 LPG + 22 ontology nodes; 91 explicit + 45 \texttt{INSTANCE\_OF} + 31 ontology + 144 inferred edges.%
+      }\\[4pt]
+      {\fontsize{6.5}{8}\selectfont\color{muted}Source: Neo4j Aura instance (\texttt{mcu-graphrag}), full graph.}
+    \end{column}
+    \hspace{0.20cm}
+    \begin{column}{7.45cm}
+      \screenshotbox{06_teammate_result.png}{7.4cm}{4.7cm}{Teammate query output}{}\par\vspace{3pt}
+      {\fontsize{8.5}{11}\selectfont\color{ink}\textbf{8 rows} (vs \textbf{0 rows} in LPG): 5 Avengers + 3 Stark Industries.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: GRAPHRAG (TEXT2CYPHER) ARCHITECTURE
+% ==============================================================================
+\begin{frame}{GraphRAG (Text2Cypher) Architecture}
+  \vspace{0.05cm}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.38cm,
+    box/.style={
+      draw=border, line width=0.6pt, fill=soft, rounded corners=2.5pt,
+      minimum width=2.3cm, minimum height=1.1cm, text width=2.1cm,
+      align=center, font=\fontsize{8.5}{10.5}\selectfont\color{ink}
+    },
+    gate/.style={
+      draw=accent, line width=0.9pt, fill=soft, rounded corners=2.5pt,
+      minimum width=2.4cm, minimum height=1.1cm, text width=2.2cm,
+      align=center, font=\fontsize{8.5}{10.5}\selectfont\color{ink}
+    },
+    arr/.style={-{Stealth[length=5pt]}, line width=0.8pt, color=ink}
+  ]
+    \node[box] (q) {\textbf{User}\\Question};
+    \node[box, right=of q] (llm1) {\textbf{LLM}\\Text2Cypher};
+    \node[gate, right=of llm1] (gate) {\textbf{EXPLAIN}\\Read-Only Gate};
+    \node[box, right=of gate] (neo) {\textbf{Neo4j Aura}\\READ\_ACCESS};
+    \node[box, right=of neo] (llm2) {\textbf{LLM}\\Grounded Answer};
+
+    \draw[arr] (q) -- (llm1);
+    \draw[arr] (llm1) -- (gate);
+    \draw[arr] (gate) -- (neo);
+    \draw[arr] (neo) -- (llm2);
+
+    \draw[arr, dashed, color=accent]
+      (gate.south) -- ++(0,-0.38) -| node[pos=0.25, below, font=\fontsize{7.5}{9}\selectfont, color=accent] {1-shot syntax repair on CypherSyntaxError} (llm1.south);
+  \end{tikzpicture}
+
+  \vspace{0.25cm}
+  \raggedright\noindent
+  \softcard{3.95cm}{2.85cm}{%
+    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Model and runtime}\\[4pt]
+    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
+      Google Colab + OpenRouter\\[2pt]
+      {\fontsize{7.2}{9.5}\selectfont\ttfamily nvidia/nemotron-3.5-lightning:free}\\[2pt]
+      Same model for Cypher and answer%
+    }%
+  }\hspace{0.20cm}%
+  \softcard{3.95cm}{2.85cm}{%
+    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Execution guardrails}\\[4pt]
+    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
+      Single \texttt{MATCH} regex filter\\[2pt]
+      \texttt{EXPLAIN} requires \texttt{query\_type == 'r'}\\[2pt]
+      15 s timeout, Colab Secrets%
+    }%
+  }\hspace{0.20cm}%
+  \softcard{3.95cm}{2.85cm}{%
+    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Provenance tracking}\\[4pt]
+    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
+      \texttt{coalesce(r.inferred, false)}\\[2pt]
+      Returned on every matched hop\\[2pt]
+      Stated in every final answer%
+    }%
+  }
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: CHATBOT QUERY: INFERRED RELATIONSHIP
+% ==============================================================================
+\begin{frame}{Chatbot Query: Inferred Relationship}
+  \begin{tikzpicture}
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=5pt, align=flush left] {%
+      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}According to the \texttt{COSTAR\_OF} relationship, which films did Tony Stark and Natasha Romanoff appear in together?%
+    };
+  \end{tikzpicture}
+  \vspace{-2pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.85cm}
+      \codecard{6.2cm}{3.1cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Generated Cypher}\\[3pt]
+        {\fontsize{7.8}{9.8}\selectfont\ttfamily\color{ink}%
+          MATCH (a:Hero \{name: 'Tony Stark'\})\\
+          \quad -[r:COSTAR\_OF]-\\
+          \quad (b:Hero \{name: 'Natasha Romanoff'\})\\
+          RETURN\\
+          \quad a.name AS Tony\_Stark,\\
+          \quad b.name AS Natasha\_Romanoff,\\
+          \quad r.films AS Joint\_Films,\\
+          \quad type(r) AS Relationship\_Type,\\
+          \quad r.inferred AS Inferred\_Flag%
+        }%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{6.95cm}
+      \codecard{6.3cm}{1.45cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
+        {\fontsize{7.5}{9.3}\selectfont\ttfamily\color{ink}%
+          \{\\
+          \quad "Joint\_Films": ["Iron Man 2", "The Avengers"],\\
+          \quad "Relationship\_Type": "COSTAR\_OF",\\
+          \quad "Inferred\_Flag": true\\
+          \}%
+        }%
+      }\par\vspace{3pt}
+      \accentcard{6.3cm}{2.45cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Grounded Answer}\\[2pt]
+        {\fontsize{8.5}{10.8}\selectfont\color{ink}%
+          Inferred \texttt{COSTAR\_OF} (\texttt{Inferred\_Flag: true}): Tony Stark and Natasha Romanoff appeared together in \textit{Iron Man 2} and \textit{The Avengers}.%
+        }%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: CHATBOT QUERY: SYNTAX SELF-REPAIR
+% ==============================================================================
+\begin{frame}{Chatbot Query: Syntax Self-Repair}
+  \begin{tikzpicture}
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=5pt, align=flush left] {%
+      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}Who portrays Thor, and which artifact does Thor wield?%
+    };
+  \end{tikzpicture}
+  \vspace{-2pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{7.35cm}
+      \begin{tikzpicture}
+        \node[draw=errborder, line width=0.6pt, fill=errtint, rounded corners=2pt, text width=6.7cm, minimum height=1.4cm, inner sep=5pt, align=flush left] {%
+          {\fontsize{8.5}{10}\selectfont\bfseries\color{errborder}Attempt 1 (rejected by \texttt{EXPLAIN})}\\[2pt]
+          {\fontsize{7.2}{9.2}\selectfont\ttfamily\color{ink}%
+            MATCH (thor:Hero \{name: 'Thor'\})-[:WIELDS]->(artifact:Artifact)\\
+            WITH thor, artifact, type(r) AS rel\_type, coalesce(r.inferred, false) AS inferred ...%
+          }\\[2pt]
+          {\fontsize{7.4}{9.2}\selectfont\color{errborder}\textbf{Error:} \texttt{Variable `r` not defined}}%
+        };
+      \end{tikzpicture}\par\vspace{3pt}
+      \codecard{6.7cm}{1.4cm}{%
+        {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}Attempt 2 (corrected Cypher)}\\[2pt]
+        {\fontsize{7.2}{9.2}\selectfont\ttfamily\color{ink}%
+          MATCH (thor:Hero \{name: 'Thor'\})-[r:WIELDS]->(artifact:Artifact)\\
+          WITH thor, artifact, type(r) AS rel\_type, coalesce(r.inferred, false) AS inferred\\
+          RETURN thor.actor AS actor, artifact.name AS artifact\_wielded, rel\_type, inferred%
+        }%
+      }
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{6.45cm}
+      \codecard{5.8cm}{1.4cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
+        {\fontsize{7.4}{9.2}\selectfont\ttfamily\color{ink}%
+          \{\\
+          \quad "actor": "Chris Hemsworth",\\
+          \quad "artifact\_wielded": "Mjolnir",\\
+          \quad "rel\_type": "WIELDS",\\
+          \quad "inferred": false\\
+          \}%
+        }%
+      }\par\vspace{3pt}
+      \accentcard{5.8cm}{2.25cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Grounded Answer}\\[2pt]
+        {\fontsize{8.5}{10.8}\selectfont\color{ink}%
+          Chris Hemsworth portrays Thor and wields Mjolnir. Evidence comes from the explicit \texttt{WIELDS} relationship (\texttt{inferred: false}).%
+        }%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: PATH DISAMBIGUATION AND TEST RESULTS
+% ==============================================================================
+\begin{frame}{Path Disambiguation and Test Results}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{5.6cm}
+      \screenshotbox{07_thor_path.png}{5.5cm}{3.1cm}{Two-hop Thor path}{}
+    \end{column}
+    \hspace{0.25cm}
+    \begin{column}{8.2cm}
+      \codecard{7.6cm}{2.65cm}{%
+        {\fontsize{8.5}{10.5}\selectfont\bfseries\color{ink}Label disambiguation (\texttt{Thor :Hero} vs \texttt{Thor :Film})}\\[4pt]
+        {\fontsize{7.6}{10}\selectfont\ttfamily\color{ink}%
+          MATCH (h:Hero \{name: 'Thor'\})-[r1:WIELDS]->(a:Artifact)\\
+          \qquad -[r2:FEATURED\_IN]->(f:Film \{name: 'Thor'\})%
+        }\\[5pt]
+        {\fontsize{8.3}{10.8}\selectfont\color{ink}%
+          Returns \texttt{Thor -> Mjolnir -> Thor}; both hops explicit (\texttt{inferred: false}).%
+        }%
+      }
+    \end{column}
+  \end{columns}
+
+  \vspace{0.08cm}
+  {\fontsize{8}{10}\selectfont
+  \begin{tabular}{@{}p{1.95cm}p{4.55cm}p{2.9cm}p{3.25cm}@{}}
+    \toprule
+    \textbf{Type} & \textbf{Test Question} & \textbf{Provenance} & \textbf{Result} \\
+    \midrule
+    Relationship & Tony Stark \& Natasha Romanoff films & Inferred (\texttt{COSTAR\_OF}) & Iron Man 2, The Avengers \\
+    Entity info & Thor actor and wielded artifact & Explicit (\texttt{WIELDS}, fixed) & Chris Hemsworth, Mjolnir \\
+    Path finding & 2-hop Thor (Hero) to Thor (Film) & Explicit (2 hops) & Thor -> Mjolnir -> Thor \\
+    Listing & Members of Avengers organization & Explicit (\texttt{MEMBER\_OF}) & 6 heroes \\
+    Comparison & Film count: Tony Stark vs Nick Fury & Explicit (\texttt{APPEARED\_IN}) & 4 vs 5 films \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: CLOSING
+% ==============================================================================
+\begin{frame}[plain]
+  \vspace*{2.5cm}
+  \centering
+  {\fontsize{26}{32}\selectfont\bfseries\color{ink}Thanks for Listening\par}
+  \vspace{0.35cm}
+  {\color{accent}\rule{3.2cm}{1.2pt}\par}
+  \vspace{0.45cm}
+  {\fontsize{14}{18}\selectfont\color{muted}Any Questions?\par}
+\end{frame}
+
+\end{document}
