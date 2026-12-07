@@ -226,6 +226,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         const catalog = await getEntityCatalog();
         if (request.signal.aborted) return;
 
+        const sessionId = crypto.randomUUID();
         let cypher = '';
         let feedback = '';
         let finalRows: Record<string, unknown>[] = [];
@@ -242,7 +243,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
                 : `Revising Cypher query (Attempt ${attempt}/${MAX_ATTEMPTS})...`,
           });
 
-          cypher = await generateCypher(question, catalog, feedback);
+          cypher = await generateCypher(question, catalog, feedback, sessionId);
           if (request.signal.aborted) return;
 
           const toolId = `neo4j-attempt-${attempt}`;
@@ -352,7 +353,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
           message: 'Composing S.H.I.E.L.D. intelligence response...',
         });
 
-        const answer = await generateNaturalAnswer(question, finalRows);
+        const answer = await generateNaturalAnswer(question, finalRows, sessionId);
         send('answer', { text: answer });
       } catch (err: unknown) {
         console.error('[api/chat] request failed:', err);
