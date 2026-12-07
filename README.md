@@ -2,12 +2,24 @@
 
 INF 528 – Assignment #4: Knowledge Graph Construction (`LPG + Ontology + Inference = KG`) and GraphRAG (Text2Cypher) Chatbot on **Marvel Cinematic Universe (MCU) – Phase 1**.
 
+**Live Demo:** [mcu-graphrag.myavkat.com](https://mcu-graphrag.myavkat.com)
+
+## Web App (`web/`)
+
+Interactive Astro + React web interface backed by Neo4j and OpenRouter Text2Cypher (all Neo4j and LLM calls run server-side with read-only Cypher guardrails and per-IP/global rate limiting).
+
+![S.H.I.E.L.D. Tactical Database HUD showing the 45-node MCU Phase 1 graph](assets/web-hud.png)
+
+![Live Text2Cypher query showing generated read-only Cypher, Neo4j result, answer with provenance, and focused subgraph](assets/web-graphrag-query.png)
+
 ## Structure
 
 - `data/` — Selected 5 Wikipedia source pages and flat entity/relationship list
 - `cypher/` — Neo4j Cypher scripts
 - `ontology/` — RDFS ontology (Turtle) and the rdflib/rdflib-neo4j loader
 - `report/` — Report notes and deliverables
+- `slides/` — Beamer presentation deck
+- `web/` — Hosted GraphRAG web app and VPS deployment templates
 - [`MCU_GraphRAG.ipynb`](MCU_GraphRAG.ipynb) — Google Colab chatbot and five test cases
 
 ## Running Task 1 (LPG)
