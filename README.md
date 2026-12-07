@@ -57,3 +57,7 @@ See `report/task2_notes.md` for the before/after answers and the domain/range re
 3. Run the setup and chatbot cells, then run the five test cells. To ask a new question, call `ask("Your question")` in a new cell.
 
 The chatbot uses the same OpenRouter model for Cypher generation and answer generation. Each test displays the question, Cypher, raw Neo4j result, and answer with explicit or inferred relationship provenance. The five tests cover relationship lookup, entity information, path finding, listing, and comparison.
+
+## Disclaimer
+
+This repository and its hosted web interface are an unofficial, non-commercial, fan-made academic coursework project created for educational purposes only. This project is not affiliated with, sponsored by, endorsed by, or associated with Marvel Entertainment, Marvel Studios, The Walt Disney Company, or any of their subsidiaries or affiliates. All character names, film titles, logos, imagery, and related trademarks remain the property of their respective copyright and trademark holders.

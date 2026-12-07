@@ -314,6 +314,10 @@ export const ShieldTerminal: React.FC = () => {
         </div>
       </main>
 
+      <footer className="relative z-10 shrink-0 border-t border-sky-500/20 bg-slate-950/90 px-3 py-1 text-center font-mono text-[10px] leading-tight text-sky-200/55">
+        Unofficial, non-commercial fan-made academic project. Not affiliated with, endorsed by, or connected to Marvel Studios, Marvel Entertainment, or The Walt Disney Company. All trademarks and characters belong to their respective owners.
+      </footer>
+
       {/* Full-Screen S.H.I.E.L.D. Blue / Deadpool Red Node Dossier Overlay */}
       {activeDossierSlug && (
         <DossierModal
