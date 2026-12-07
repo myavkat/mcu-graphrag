@@ -1,0 +1,55 @@
+[Unit]
+Description=Shield GraphRAG terminal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shield-graphrag
+Group=shield-graphrag
+WorkingDirectory=/opt/shield-graphrag
+EnvironmentFile=/opt/shield-graphrag/.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4321
+# Keep the V8 heap well below MemoryMax. Measured peak RSS is about 156 MB.
+Environment=NODE_OPTIONS=--max-old-space-size=96
+# Confirm the path with `command -v node`. NodeSource installs /usr/bin/node.
+ExecStart=/usr/bin/node ./dist/server/entry.mjs
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Hardening
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/shield-graphrag
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+# Resource limits for a 512 MB / 1 vCPU VPS.
+# Idle RSS is about 86 MB. MemoryHigh throttles before MemoryMax kills.
+MemoryHigh=192M
+MemoryMax=256M
+CPUQuota=80%
+SyslogIdentifier=shield-graphrag
+
+[Install]
+WantedBy=multi-user.target

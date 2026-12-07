@@ -1,0 +1,43 @@
+# Shield GraphRAG, Caddy v2 configuration.
+# Install as /etc/caddy/Caddyfile and replace the domain and email.
+# Caddy obtains and renews TLS certificates automatically.
+#
+# Caddy adds X-Forwarded-For and X-Forwarded-Proto by default. X-Real-IP is
+# set explicitly because the application and Nginx variant use that header.
+
+{
+    email admin@example.com
+}
+
+shield-graphrag.example.com {
+    @chat path /api/chat
+    @not_chat not path /api/chat
+
+    # Do not compress SSE responses; compress everything else.
+    encode @not_chat zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    request_body {
+        max_size 16KB
+    }
+
+    handle @chat {
+        reverse_proxy 127.0.0.1:4321 {
+            header_up X-Real-IP {remote_host}
+            # Stream each SSE chunk immediately.
+            flush_interval -1
+        }
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:4321 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+}

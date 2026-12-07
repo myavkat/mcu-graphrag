@@ -1,0 +1,75 @@
+# Shield GraphRAG, Nginx site configuration.
+# Install as /etc/nginx/sites-available/shield-graphrag.conf and symlink it
+# into /etc/nginx/sites-enabled/. The include sits inside the http block,
+# so the limit_req_zone and server_tokens directives below are valid.
+#
+# Replace shield-graphrag.example.com and the certificate paths before use.
+# Obtain the certificate first, then run: nginx -t && systemctl reload nginx.
+
+limit_req_zone $binary_remote_addr zone=shield_chat:10m rate=10r/m;
+server_tokens off;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name shield-graphrag.example.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    # Nginx 1.25.1+: use `listen 443 ssl;` plus `http2 on;` instead.
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name shield-graphrag.example.com;
+
+    client_max_body_size 16k;
+
+    ssl_certificate     /etc/letsencrypt/live/shield-graphrag.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shield-graphrag.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305';
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    access_log /var/log/nginx/shield-graphrag.access.log;
+    error_log  /var/log/nginx/shield-graphrag.error.log warn;
+
+    # SSE endpoint: no buffering, no chunk re-encoding, long read timeout.
+    location = /api/chat {
+        limit_req zone=shield_chat burst=3 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://127.0.0.1:4321;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_buffering off;
+        proxy_cache off;
+        chunked_transfer_encoding off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:4321;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+}

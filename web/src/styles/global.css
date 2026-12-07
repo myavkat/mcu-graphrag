@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+:root {
+  --shield-bg: #030912;
+  --shield-panel: rgba(7, 20, 36, 0.86);
+  --shield-panel-solid: #071424;
+  --shield-cyan: #38bdf8;
+  --shield-cyan-bright: #7dd3fc;
+  --shield-cyan-dim: rgba(56, 189, 248, 0.25);
+  --jarvis-orange: #f59e0b;
+  --jarvis-amber: #fb923c;
+  --deadpool-red: #ef4444;
+  --deadpool-crimson: #dc2626;
+  --deadpool-yellow: #facc15;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--shield-bg);
+  color: #e0f2fe;
+  font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Deep S.H.I.E.L.D. tactical background */
+.hud-bg {
+  background-color: #030912;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(14, 165, 233, 0.12), transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.08), transparent 45%),
+    linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.hud-scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(56, 189, 248, 0.025) 3px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+}
+
+/* Chamfered tactical frames */
+.hud-chamfer {
+  clip-path: polygon(
+    14px 0%,
+    100% 0%,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0% 100%,
+    0% 14px
+  );
+}
+
+.hud-chamfer-sm {
+  clip-path: polygon(
+    8px 0%,
+    100% 0%,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0% 100%,
+    0% 8px
+  );
+}
+
+/* Custom sleek HUD scrollbars */
+.hud-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.hud-scroll::-webkit-scrollbar-track {
+  background: rgba(3, 9, 18, 0.6);
+}
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 3px;
+}
+.hud-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.65);
+}
+
+.deadpool-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.deadpool-scroll::-webkit-scrollbar-track {
+  background: rgba(18, 4, 6, 0.7);
+}
+.deadpool-scroll::-webkit-scrollbar-thumb {
+  background: rgba(239, 68, 68, 0.45);
+  border-radius: 3px;
+}
+
+/* Deadpool yellow/black hazard banner */
+.deadpool-hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #facc15,
+    #facc15 10px,
+    #18181b 10px,
+    #18181b 20px
+  );
+}
+
+/* Breach intro animations */
+@keyframes shockwaveRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.8);
+    opacity: 0;
+  }
+}
+
+.animate-shockwave {
+  animation: shockwaveRing 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shockwave-delayed {
+  animation: shockwaveRing 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+}
+
+@keyframes binaryFlow {
+  0% {
+    transform: translateX(-15%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(105%);
+    opacity: 0;
+  }
+}
+
+.animate-binary-flow {
+  animation: binaryFlow 0.75s linear infinite;
+}
+
+@keyframes glitchSkew {
+  0%, 100% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+  }
+  20% {
+    transform: translate(-3px, 1px) skewX(-4deg);
+    text-shadow: -3px 0 #ef4444, 3px 0 #38bdf8;
+  }
+  40% {
+    transform: translate(3px, -1px) skewX(3deg);
+    text-shadow: 3px 0 #f59e0b, -3px 0 #38bdf8;
+  }
+  60% {
+    transform: translate(-2px, 0) skewX(-2deg);
+    text-shadow: -2px 0 #facc15, 2px 0 #ef4444;
+  }
+  80% {
+    transform: translate(2px, 1px) skewX(1deg);
+    text-shadow: 0 0 16px rgba(251, 146, 60, 0.9);
+  }
+}
+
+.animate-glitch {
+  animation: glitchSkew 0.28s steps(2, end) infinite;
+}
+
+@keyframes growCircuitLine {
+  0% {
+    stroke-dashoffset: var(--line-len, 900);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-grow-line {
+  stroke-dasharray: var(--line-len, 900);
+  stroke-dashoffset: var(--line-len, 900);
+  animation: growCircuitLine 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pulseEdge {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-edge-flow {
+  animation: pulseEdge 1.4s linear infinite;
+}
+
+@keyframes tempadGlitch {
+  0%, 92%, 100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  94% {
+    transform: translate(-1.5px, 0.5px);
+    opacity: 0.85;
+  }
+  96% {
+    transform: translate(1.5px, -0.5px);
+    opacity: 0.95;
+  }
+  98% {
+    transform: translate(-1px, 0);
+    opacity: 0.9;
+  }
+}
+
+.animate-tempad-glitch {
+  animation: tempadGlitch 4.5s infinite;
+}
