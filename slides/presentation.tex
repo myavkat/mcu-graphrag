@@ -144,16 +144,16 @@
 % ==============================================================================
 \begin{frame}[plain]
   \vspace*{1.6cm}
-  \begin{minipage}{13.6cm}
+  \begin{minipage}{14.15cm}
     {\fontsize{24}{29}\selectfont\bfseries\color{ink}MCU Phase 1 Knowledge Graph and GraphRAG Chatbot\par}
     \vspace{0.35cm}
     {\color{accent}\hrule height 1.4pt}
     \vspace{0.45cm}
     {\fontsize{13}{16}\selectfont\color{ink}LPG + Ontology + Inference = Knowledge Graph\par}
     \vspace{0.9cm}
-    {\fontsize{10}{13}\selectfont\color{ink}Mehmet Yavuz Katranc\i, Asude Hazal Peker, Fatih \c{C}ak\i c\i\par}
+    {\fontsize{9.5}{12.4}\selectfont\color{ink}Mehmet Yavuz Katranc\i{} (26411002), Asude Hazal Peker (26411015), Fatih \c{C}ak\i{}c\i{} (86401115)\par}
     \vspace{0.28cm}
-    {\fontsize{9.5}{12}\selectfont\color{muted}INF 528 - Assignment 4 \quad|\quad Group 3 (MCU Phase 1) \quad|\quad 8 December 2026\par}
+    {\fontsize{9.2}{11.8}\selectfont\color{muted}INF 528 - Assignment 4 \quad|\quad Group 3 (MCU Phase 1) \quad|\quad 8 December 2026\par}
   \end{minipage}
 \end{frame}
 
@@ -401,24 +401,24 @@
 % SLIDE 9: GRAPHRAG (TEXT2CYPHER) ARCHITECTURE
 % ==============================================================================
 \begin{frame}{GraphRAG (Text2Cypher) Architecture}
-  \vspace{0.05cm}
+  \vspace{0.02cm}
   \centering
   \begin{tikzpicture}[
-    node distance=0.38cm,
+    node distance=0.30cm,
     box/.style={
       draw=border, line width=0.6pt, fill=soft, rounded corners=2.5pt,
-      minimum width=2.3cm, minimum height=1.1cm, text width=2.1cm,
+      minimum width=2.45cm, minimum height=1.30cm, text width=2.25cm,
       align=center, font=\fontsize{8.5}{10.5}\selectfont\color{ink}
     },
     gate/.style={
       draw=accent, line width=0.9pt, fill=soft, rounded corners=2.5pt,
-      minimum width=2.4cm, minimum height=1.1cm, text width=2.2cm,
+      minimum width=2.45cm, minimum height=1.30cm, text width=2.25cm,
       align=center, font=\fontsize{8.5}{10.5}\selectfont\color{ink}
     },
     arr/.style={-{Stealth[length=5pt]}, line width=0.8pt, color=ink}
   ]
     \node[box] (q) {\textbf{User}\\Question};
-    \node[box, right=of q] (llm1) {\textbf{LLM}\\Text2Cypher};
+    \node[box, right=of q] (llm1) {\textbf{LLM}\\Text2Cypher\\{\fontsize{6.8}{8}\selectfont SCHEMA + Catalog}};
     \node[gate, right=of llm1] (gate) {\textbf{EXPLAIN}\\Read-Only Gate};
     \node[box, right=of gate] (neo) {\textbf{Neo4j Aura}\\READ\_ACCESS};
     \node[box, right=of neo] (llm2) {\textbf{LLM}\\Grounded Answer};
@@ -429,33 +429,35 @@
     \draw[arr] (neo) -- (llm2);
 
     \draw[arr, dashed, color=accent]
-      (gate.south) -- ++(0,-0.38) -| node[pos=0.25, below, font=\fontsize{7.5}{9}\selectfont, color=accent] {1-shot syntax repair on CypherSyntaxError} (llm1.south);
+      (gate.south) -- ++(0,-0.40) -| node[pos=0.5, below=1pt, font=\fontsize{7.4}{9}\selectfont, color=accent] {1-shot repair (syntax error or 0 rows)} (llm1.south);
   \end{tikzpicture}
 
-  \vspace{0.25cm}
+  \vspace{0.22cm}
   \raggedright\noindent
-  \softcard{3.95cm}{2.85cm}{%
-    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Model and runtime}\\[4pt]
-    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
-      Google Colab + OpenRouter\\[2pt]
-      {\fontsize{7.2}{9.5}\selectfont\ttfamily nvidia/nemotron-3.5-lightning:free}\\[2pt]
-      Same model for Cypher and answer%
+  \softcard{4.05cm}{3.30cm}{%
+    {\fontsize{9.2}{11}\selectfont\bfseries\color{ink}Model and runtime}\\[3pt]
+    {\fontsize{7.8}{9.6}\selectfont\color{ink}%
+      Google Colab + OpenRouter\\[1.5pt]
+      {\fontsize{6.9}{8.6}\selectfont\ttfamily nvidia/nemotron-3-ultra-}\\
+      {\fontsize{6.9}{8.6}\selectfont\ttfamily 550b-a55b:free}\\[1.5pt]
+      Same model for Cypher and answer\par%
     }%
-  }\hspace{0.20cm}%
-  \softcard{3.95cm}{2.85cm}{%
-    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Execution guardrails}\\[4pt]
-    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
-      Single \texttt{MATCH} regex filter\\[2pt]
-      \texttt{EXPLAIN} requires \texttt{query\_type == 'r'}\\[2pt]
-      15 s timeout, Colab Secrets%
+  }\hspace{0.18cm}%
+  \softcard{4.05cm}{3.30cm}{%
+    {\fontsize{9.2}{11}\selectfont\bfseries\color{ink}Execution guardrails}\\[3pt]
+    {\fontsize{7.8}{9.6}\selectfont\color{ink}%
+      Single \texttt{MATCH} regex filter\\[1.5pt]
+      \texttt{EXPLAIN} requires \texttt{query\_type == 'r'}\\[1.5pt]
+      1-shot syntax \& empty-row retry\\[1.5pt]
+      15 s timeout, Colab Secrets\par%
     }%
-  }\hspace{0.20cm}%
-  \softcard{3.95cm}{2.85cm}{%
-    {\fontsize{9.5}{11.5}\selectfont\bfseries\color{ink}Provenance tracking}\\[4pt]
-    {\fontsize{8.3}{10.8}\selectfont\color{ink}%
-      \texttt{coalesce(r.inferred, false)}\\[2pt]
-      Returned on every matched hop\\[2pt]
-      Stated in every final answer%
+  }\hspace{0.18cm}%
+  \softcard{4.05cm}{3.30cm}{%
+    {\fontsize{9.2}{11}\selectfont\bfseries\color{ink}Catalog and provenance}\\[3pt]
+    {\fontsize{7.8}{9.6}\selectfont\color{ink}%
+      Live entity catalog from Neo4j\\[1.5pt]
+      {\fontsize{7.1}{8.8}\selectfont\ttfamily coalesce(r.inferred, false)}\\[1.5pt]
+      Standardized provenance sentence\par%
     }%
   }
 \end{frame}
@@ -465,44 +467,43 @@
 % ==============================================================================
 \begin{frame}{Chatbot Query: Inferred Relationship}
   \begin{tikzpicture}
-    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=5pt, align=flush left] {%
-      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}According to the \texttt{COSTAR\_OF} relationship, which films did Tony Stark and Natasha Romanoff appear in together?%
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=4pt, align=flush left] {%
+      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}Were Tony Stark and Thor teammates?%
     };
   \end{tikzpicture}
-  \vspace{-2pt}
+  \vspace{1pt}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{6.85cm}
-      \codecard{6.2cm}{3.1cm}{%
+    \begin{column}{7.55cm}
+      \codecard{6.90cm}{3.75cm}{%
         {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Generated Cypher}\\[3pt]
-        {\fontsize{7.8}{9.8}\selectfont\ttfamily\color{ink}%
-          MATCH (a:Hero \{name: 'Tony Stark'\})\\
-          \quad -[r:COSTAR\_OF]-\\
-          \quad (b:Hero \{name: 'Natasha Romanoff'\})\\
+        {\fontsize{7.6}{9.6}\selectfont\ttfamily\color{ink}%
+          MATCH (tony:Hero \{name: 'Tony Stark'\}),\\
+          \qquad (thor:Hero \{name: 'Thor'\})\\
+          OPTIONAL MATCH (tony)-[r:TEAMMATE\_OF]-(thor)\\
           RETURN\\
-          \quad a.name AS Tony\_Stark,\\
-          \quad b.name AS Natasha\_Romanoff,\\
-          \quad r.films AS Joint\_Films,\\
-          \quad type(r) AS Relationship\_Type,\\
-          \quad r.inferred AS Inferred\_Flag%
+          \quad CASE WHEN r IS NOT NULL THEN true ELSE false\\
+          \qquad END AS are\_teammates,\\
+          \quad type(r) AS relationship\_type,\\
+          \quad coalesce(r.inferred, false) AS inferred\par%
         }%
       }
     \end{column}
-    \hspace{0.25cm}
-    \begin{column}{6.95cm}
-      \codecard{6.3cm}{1.45cm}{%
+    \hspace{0.15cm}
+    \begin{column}{6.5cm}
+      \codecard{5.85cm}{2.70cm}{%
         {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
-        {\fontsize{7.5}{9.3}\selectfont\ttfamily\color{ink}%
+        {\fontsize{7.4}{9.4}\selectfont\ttfamily\color{ink}%
           \{\\
-          \quad "Joint\_Films": ["Iron Man 2", "The Avengers"],\\
-          \quad "Relationship\_Type": "COSTAR\_OF",\\
-          \quad "Inferred\_Flag": true\\
-          \}%
+          \quad "are\_teammates": true,\\
+          \quad "relationship\_type": "TEAMMATE\_OF",\\
+          \quad "inferred": true\\
+          \}\par%
         }%
       }\par\vspace{3pt}
-      \accentcard{6.3cm}{2.45cm}{%
+      \accentcard{5.78cm}{2.15cm}{%
         {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Grounded Answer}\\[2pt]
-        {\fontsize{8.5}{10.8}\selectfont\color{ink}%
-          Inferred \texttt{COSTAR\_OF} (\texttt{Inferred\_Flag: true}): Tony Stark and Natasha Romanoff appeared together in \textit{Iron Man 2} and \textit{The Avengers}.%
+        {\fontsize{8.4}{10.8}\selectfont\color{ink}%
+          Yes, Tony Stark and Thor were teammates. This answer was produced by the graph's inference rule.%
         }%
       }
     \end{column}
@@ -510,93 +511,114 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11: CHATBOT QUERY: SYNTAX SELF-REPAIR
+% SLIDE 11: CHATBOT QUERY: OPEN-ENDED PATH FINDING
 % ==============================================================================
-\begin{frame}{Chatbot Query: Syntax Self-Repair}
+\begin{frame}{Chatbot Query: Open-Ended Path Finding}
   \begin{tikzpicture}
-    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=5pt, align=flush left] {%
-      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}Who portrays Thor, and which artifact does Thor wield?%
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=4pt, align=flush left] {%
+      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Question: }\fontsize{8.8}{10.5}\selectfont\color{ink}How is Howard Stark connected to the Avengers?%
     };
   \end{tikzpicture}
-  \vspace{-2pt}
+  \vspace{1pt}
+  \codecard{13.55cm}{2.65cm}{%
+    {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Generated Cypher}\\[3pt]
+    {\fontsize{7.35}{9.1}\selectfont\ttfamily\color{ink}%
+      MATCH p = (h:Ally \{name: 'Howard Stark'\})-[*1..3]-(a:Organization \{name: 'Avengers'\})\\
+      WHERE all(r IN relationships(p) WHERE type(r) <> 'INSTANCE\_OF' AND NOT coalesce(r.inferred, false))\\
+      WITH p ORDER BY length(p) LIMIT 1\\
+      RETURN [n IN nodes(p) | n.name] AS path,\\
+      \qquad [r IN relationships(p) | \{type: type(r), inferred: coalesce(r.inferred, false)\}] AS hops\par%
+    }%
+  }
+  \vspace{2pt}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{7.35cm}
-      \begin{tikzpicture}
-        \node[draw=errborder, line width=0.6pt, fill=errtint, rounded corners=2pt, text width=6.7cm, minimum height=1.4cm, inner sep=5pt, align=flush left] {%
-          {\fontsize{8.5}{10}\selectfont\bfseries\color{errborder}Attempt 1 (rejected by \texttt{EXPLAIN})}\\[2pt]
-          {\fontsize{7.2}{9.2}\selectfont\ttfamily\color{ink}%
-            MATCH (thor:Hero \{name: 'Thor'\})-[:WIELDS]->(artifact:Artifact)\\
-            WITH thor, artifact, type(r) AS rel\_type, coalesce(r.inferred, false) AS inferred ...%
-          }\\[2pt]
-          {\fontsize{7.4}{9.2}\selectfont\color{errborder}\textbf{Error:} \texttt{Variable `r` not defined}}%
-        };
-      \end{tikzpicture}\par\vspace{3pt}
-      \codecard{6.7cm}{1.4cm}{%
-        {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}Attempt 2 (corrected Cypher)}\\[2pt]
-        {\fontsize{7.2}{9.2}\selectfont\ttfamily\color{ink}%
-          MATCH (thor:Hero \{name: 'Thor'\})-[r:WIELDS]->(artifact:Artifact)\\
-          WITH thor, artifact, type(r) AS rel\_type, coalesce(r.inferred, false) AS inferred\\
-          RETURN thor.actor AS actor, artifact.name AS artifact\_wielded, rel\_type, inferred%
+    \begin{column}{7.45cm}
+      \codecard{6.85cm}{3.00cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
+        {\fontsize{7.3}{9.2}\selectfont\ttfamily\color{ink}%
+          \{\\
+          \quad "path": ["Howard Stark", "Tony Stark", "Avengers"],\\
+          \quad "hops": [\\
+          \qquad \{"type": "PARENT\_OF", "inferred": false\},\\
+          \qquad \{"type": "MEMBER\_OF", "inferred": false\}\\
+          \quad ]\\
+          \}\par%
         }%
       }
     \end{column}
-    \hspace{0.25cm}
-    \begin{column}{6.45cm}
-      \codecard{5.8cm}{1.4cm}{%
-        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
-        {\fontsize{7.4}{9.2}\selectfont\ttfamily\color{ink}%
+    \hspace{0.15cm}
+    \begin{column}{6.6cm}
+      \accentcard{5.85cm}{2.60cm}{%
+        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Grounded Answer}\\[2pt]
+        {\fontsize{8.3}{10.6}\selectfont\color{ink}%
+          Howard Stark is connected to the Avengers as the father of Tony Stark, who is a member of the Avengers. This answer is based on an explicit relationship in the graph.%
+        }%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: ENTITY DISAMBIGUATION AND TEST RESULTS
+% ==============================================================================
+\begin{frame}{Entity Disambiguation and Test Results}
+  \begin{tikzpicture}
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=3pt, align=flush left] {%
+      {\fontsize{8.8}{10.5}\selectfont\bfseries\color{accent}Test 2: }\fontsize{8.8}{10.5}\selectfont\color{ink}Who plays Thor, and what does Thor wield?%
+    };
+  \end{tikzpicture}
+  \vspace{1pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{7.82cm}
+      \codecard{7.15cm}{2.85cm}{%
+        {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}Generated Cypher (Thor :Hero via entity catalog)}\\[2pt]
+        {\fontsize{7.0}{8.9}\selectfont\ttfamily\color{ink}%
+          MATCH (thor:Hero \{name: 'Thor'\})\\
+          OPTIONAL MATCH (thor)-[w:WIELDS]->(a:Artifact)\\
+          RETURN thor.actor AS actor,\\
+          \quad collect(\{artifact: a.name,\\
+          \qquad relationship: type(w),\\
+          \qquad inferred: coalesce(w.inferred, false)\}) AS wields\par%
+        }%
+      }
+    \end{column}
+    \hspace{0.10cm}
+    \begin{column}{6.28cm}
+      \codecard{5.48cm}{2.85cm}{%
+        {\fontsize{8.5}{10}\selectfont\bfseries\color{ink}Neo4j Result}\\[2pt]
+        {\fontsize{7.0}{8.9}\selectfont\ttfamily\color{ink}%
           \{\\
           \quad "actor": "Chris Hemsworth",\\
-          \quad "artifact\_wielded": "Mjolnir",\\
-          \quad "rel\_type": "WIELDS",\\
-          \quad "inferred": false\\
-          \}%
-        }%
-      }\par\vspace{3pt}
-      \accentcard{5.8cm}{2.25cm}{%
-        {\fontsize{8.8}{10.5}\selectfont\bfseries\color{ink}Grounded Answer}\\[2pt]
-        {\fontsize{8.5}{10.8}\selectfont\color{ink}%
-          Chris Hemsworth portrays Thor and wields Mjolnir. Evidence comes from the explicit \texttt{WIELDS} relationship (\texttt{inferred: false}).%
-        }%
-      }
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 12: PATH DISAMBIGUATION AND TEST RESULTS
-% ==============================================================================
-\begin{frame}{Path Disambiguation and Test Results}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{5.6cm}
-      \screenshotbox{07_thor_path.png}{5.5cm}{3.1cm}{Two-hop Thor path}{}
-    \end{column}
-    \hspace{0.25cm}
-    \begin{column}{8.2cm}
-      \codecard{7.6cm}{2.65cm}{%
-        {\fontsize{8.5}{10.5}\selectfont\bfseries\color{ink}Label disambiguation (\texttt{Thor :Hero} vs \texttt{Thor :Film})}\\[4pt]
-        {\fontsize{7.6}{10}\selectfont\ttfamily\color{ink}%
-          MATCH (h:Hero \{name: 'Thor'\})-[r1:WIELDS]->(a:Artifact)\\
-          \qquad -[r2:FEATURED\_IN]->(f:Film \{name: 'Thor'\})%
-        }\\[5pt]
-        {\fontsize{8.3}{10.8}\selectfont\color{ink}%
-          Returns \texttt{Thor -> Mjolnir -> Thor}; both hops explicit (\texttt{inferred: false}).%
+          \quad "wields": [\{"artifact": "Mjolnir",\\
+          \qquad "relationship": "WIELDS",\\
+          \qquad "inferred": false\}]\\
+          \}\par%
         }%
       }
     \end{column}
   \end{columns}
 
-  \vspace{0.08cm}
-  {\fontsize{8}{10}\selectfont
-  \begin{tabular}{@{}p{1.95cm}p{4.55cm}p{2.9cm}p{3.25cm}@{}}
+  \vspace{1pt}
+  \begin{tikzpicture}
+    \node[draw=border, line width=0.5pt, fill=soft, rounded corners=2.5pt, text width=13.55cm, inner xsep=8pt, inner ysep=3pt, align=flush left] {%
+      {\fontsize{7.5}{9.1}\selectfont\color{ink}%
+        \textbf{Execution:} 5/5 passed on Attempt 1 (catalog + \texttt{EXPLAIN} + empty-row retry). Tests 4-5 omitted \texttt{inferred} in \texttt{RETURN}.%
+      }%
+    };
+  \end{tikzpicture}
+
+  \vspace{2pt}
+  {\fontsize{7.5}{9.0}\selectfont
+  \setlength{\tabcolsep}{2.5pt}%
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.60cm}>{\raggedright\arraybackslash}p{5.35cm}>{\raggedright\arraybackslash}p{2.90cm}>{\raggedright\arraybackslash}p{3.60cm}@{}}
     \toprule
     \textbf{Type} & \textbf{Test Question} & \textbf{Provenance} & \textbf{Result} \\
     \midrule
-    Relationship & Tony Stark \& Natasha Romanoff films & Inferred (\texttt{COSTAR\_OF}) & Iron Man 2, The Avengers \\
-    Entity info & Thor actor and wielded artifact & Explicit (\texttt{WIELDS}, fixed) & Chris Hemsworth, Mjolnir \\
-    Path finding & 2-hop Thor (Hero) to Thor (Film) & Explicit (2 hops) & Thor -> Mjolnir -> Thor \\
-    Listing & Members of Avengers organization & Explicit (\texttt{MEMBER\_OF}) & 6 heroes \\
-    Comparison & Film count: Tony Stark vs Nick Fury & Explicit (\texttt{APPEARED\_IN}) & 4 vs 5 films \\
+    Relationship & Were Tony Stark and Thor teammates? & Inferred (\texttt{TEAMMATE\_OF}) & Yes (teammates) \\
+    Entity info & Thor actor and wielded artifact & Explicit (\texttt{WIELDS}) & Chris Hemsworth, Mjolnir \\
+    Path finding & Howard Stark to Avengers & Explicit (2 hops) & Howard -> Tony -> Avengers \\
+    Listing & Members of the Avengers & Explicit (\texttt{MEMBER\_OF}) & 6 heroes with aliases \\
+    Comparison & Phase 1 films: Tony Stark vs Nick Fury & Explicit (\texttt{APPEARED\_IN}) & 4 vs 5 films \\
     \bottomrule
   \end{tabular}}
 \end{frame}
