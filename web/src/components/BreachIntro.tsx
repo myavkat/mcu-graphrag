@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Lock, LockOpen, SkipForward, ShieldAlert } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Lock, LockOpen, SkipForward, ShieldAlert, Volume2 } from 'lucide-react';
+import { soundEngine } from '../lib/sound';
+import type { SoundEffect } from '../lib/sound';
 
 interface BreachIntroProps {
   onComplete: () => void;
@@ -20,10 +22,42 @@ const FURY_MSG = 'Welcome Nicholas J. Fury — Security Clearance Level 10 + Alp
 const JARVIS_MSG = 'System Compromised by J.A.R.V.I.S. — Full Access';
 const GLITCH_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*@/\\[]';
 
+// One cinematic cue per breach phase. Hacking ticks are driven by hackProgress.
+const PHASE_CUES: Record<
+  IntroPhase,
+  { id: SoundEffect; volume: number; loop?: boolean }
+> = {
+  jarvis_center: { id: 'breach_ambient', volume: 0.5, loop: true },
+  branching: { id: 'breach_branch', volume: 0.72 },
+  approaching: { id: 'breach_approach', volume: 0.78 },
+  hacking: { id: 'breach_hack_tick', volume: 0.42 },
+  unlocked: { id: 'breach_unlock', volume: 1 },
+  shield_zoom: { id: 'breach_shield_zoom', volume: 0.92 },
+  welcome_fury: { id: 'breach_welcome', volume: 0.85 },
+  glitch_compromise: { id: 'breach_glitch', volume: 0.9 },
+  morph_topbar: { id: 'breach_morph', volume: 0.82 },
+};
+
+const BREACH_SOUNDS: SoundEffect[] = [
+  'breach_ambient',
+  'breach_branch',
+  'breach_approach',
+  'breach_hack_tick',
+  'breach_unlock',
+  'breach_shield_zoom',
+  'breach_welcome',
+  'breach_glitch',
+  'breach_morph',
+];
+
+function stopBreachAudio(): void {
+  BREACH_SOUNDS.forEach((id) => soundEngine.stop(id));
+}
+
 // Strictly 0° / 45° / 90° PCB-style circuit branches originating from JARVIS at (0, 0)
 const DESKTOP_BRANCHES = [
   { d: 'M 0 0 L -80 -80 L -180 -80 L -260 -160', len: 360, label: 'STARK_SAT_04', tx: -270, ty: -160, align: 'end' as const },
-  { d: 'M 0 0 L -90 90 L -210 90 L -290 170', len: 390, label: 'AVENGERS_TOWER', tx: -300, ty: 170, align: 'end' as const },
+  { d: 'M 0 0 L -90 90 L -210 90 L -290 170', len: 390, label: 'AVENGERS_TOWER', tx: -250, ty: 170, align: 'end' as const },
   { d: 'M 0 0 L 0 -110 L -110 -220 L -180 -220', len: 360, label: 'NORAD_RELAY', tx: -190, ty: -220, align: 'end' as const },
   { d: 'M 0 0 L 0 110 L -110 220 L -180 220', len: 360, label: 'DOD_SUBNET', tx: -190, ty: 220, align: 'end' as const },
   { d: 'M 0 0 L 110 -110 L 190 -110 L 260 -180', len: 360, label: 'HEL_CARRIER_64', tx: 270, ty: -180, align: 'start' as const },
@@ -31,9 +65,9 @@ const DESKTOP_BRANCHES = [
 ];
 
 const MOBILE_BRANCHES = [
-  { d: 'M 0 0 L -70 -70 L -70 -140 L -120 -190', len: 280, label: 'STARK_SAT_04', tx: -120, ty: -202, align: 'middle' as const },
+  { d: 'M 0 0 L -70 -70 L -70 -140 L -120 -190', len: 280, label: 'STARK_SAT_04', tx: -110, ty: -202, align: 'start' as const },
   { d: 'M 0 0 L 70 -70 L 70 -140 L 120 -190', len: 280, label: 'NORAD_RELAY', tx: 120, ty: -202, align: 'middle' as const },
-  { d: 'M 0 0 L -80 80 L -140 80 L -180 120', len: 260, label: 'DOD_SUBNET', tx: -175, ty: 138, align: 'middle' as const },
+  { d: 'M 0 0 L -80 80 L -140 80 L -180 120', len: 260, label: 'DOD_SUBNET', tx: -100, ty: 138, align: 'start' as const },
   { d: 'M 0 0 L 80 0 L 150 70 L 190 70', len: 250, label: 'PEGASUS_NODE', tx: 190, ty: 88, align: 'end' as const },
 ];
 
@@ -42,17 +76,77 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
   const [displayText, setDisplayText] = useState(FURY_MSG);
   const [hackProgress, setHackProgress] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [isMedium, setIsMedium] = useState(false);
+  const [isShortViewport, setIsShortViewport] = useState(false);
   const [furyImgFailed, setFuryImgFailed] = useState(false);
+  const [audioLocked, setAudioLocked] = useState(false);
   const completedRef = useRef(false);
+  const phaseRef = useRef<IntroPhase>('jarvis_center');
 
-  const finish = () => {
+  const playPhaseCue = useCallback((nextPhase: IntroPhase) => {
+    if (completedRef.current) return;
+    const cue = PHASE_CUES[nextPhase];
+    soundEngine.play(cue.id, { volume: cue.volume, loop: cue.loop });
+  }, []);
+
+  const finish = (withClick = false) => {
     if (completedRef.current) return;
     completedRef.current = true;
+    stopBreachAudio();
+    if (withClick) soundEngine.play('ui_click', { volume: 0.85 });
     onComplete();
   };
 
+  // Audio bootstrap: init the context, mirror the locked state, and resync the
+  // current phase cue as soon as a gesture unlocks playback.
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
+    soundEngine.init();
+    let wasLocked = !soundEngine.isUnlocked() && !soundEngine.isMuted();
+    setAudioLocked(wasLocked);
+    const unsubscribe = soundEngine.subscribe(() => {
+      const locked = !soundEngine.isUnlocked() && !soundEngine.isMuted();
+      setAudioLocked(locked);
+      if (wasLocked && !locked) playPhaseCue(phaseRef.current);
+      wasLocked = locked;
+    });
+    return () => {
+      unsubscribe();
+      stopBreachAudio();
+    };
+  }, [playPhaseCue]);
+
+  // Phase-synced cinematic cues.
+  useEffect(() => {
+    phaseRef.current = phase;
+    if (completedRef.current) return;
+    if (phase === 'unlocked' || phase === 'shield_zoom') {
+      soundEngine.stop('breach_ambient');
+      soundEngine.stop('breach_hack_tick');
+    }
+    if (phase === 'glitch_compromise') soundEngine.stop('breach_welcome');
+    if (phase === 'morph_topbar') soundEngine.stop('breach_glitch');
+    playPhaseCue(phase);
+  }, [phase, playPhaseCue]);
+
+  // Telemetry ticks run at the same cadence as the hack progress counter, with
+  // a slight pitch rise as the firewall gives way.
+  useEffect(() => {
+    if (phase !== 'hacking' || hackProgress <= 0) return;
+    soundEngine.play('breach_hack_tick', {
+      rate: 0.85 + (hackProgress / 100) * 0.65,
+      volume: 0.38,
+    });
+  }, [phase, hackProgress]);
+
+  useEffect(() => {
+    const check = () => {
+      const width = window.innerWidth;
+      setIsMobile(width < 768);
+      // 768-1199px cannot fit the full desktop circuit composition; scale it
+      // down and centre it instead of clipping the outer branch labels.
+      setIsMedium(width >= 768 && width < 1200);
+      setIsShortViewport(window.innerHeight < 740);
+    };
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
@@ -163,15 +257,18 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
   const shieldWorldY = isMobile ? 260 : 0;
 
   // Camera pan transform on the entire "mat" (JARVIS + lines + SHIELD all move together!)
+  const worldScale = isMedium ? 0.82 : 1;
   const matOffsetX = isZooming
-    ? -shieldWorldX
+    ? -shieldWorldX * worldScale
     : isPanned
       ? isMobile
         ? -70
-        : -215
+        : isMedium
+          ? -96
+          : -215
       : 0;
   const matOffsetY = isZooming
-    ? -shieldWorldY
+    ? -shieldWorldY * worldScale
     : isPanned
       ? isMobile
         ? -130
@@ -190,7 +287,7 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
 
   // Binary 0/1 stream runs from JARVIS edge all the way into the SHIELD lock with soft edge fade
   const totalDist = Math.hypot(shieldWorldX, shieldWorldY);
-  const startInset = isMobile ? 54 : 78;
+  const startInset = isMobile ? 82 : 108;
   const endInset = isMobile ? 58 : 78;
   const binaryAngleRad = Math.atan2(shieldWorldY, shieldWorldX);
   const binaryAngleDeg = (binaryAngleRad * 180) / Math.PI;
@@ -217,11 +314,35 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
       {/* Skip Breach button */}
       {phase !== 'morph_topbar' && (
         <button
-          onClick={finish}
-          className="fixed bottom-5 right-5 z-[70] flex items-center gap-2 border border-sky-400/40 bg-slate-950/85 px-4 py-2 font-mono-tech text-xs tracking-[0.2em] text-sky-300 uppercase backdrop-blur-md transition hover:border-amber-400 hover:text-amber-300 cursor-pointer hud-chamfer-sm"
+          onClick={() => finish(true)}
+          onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.6 })}
+          className="fixed bottom-4 right-4 z-[70] flex min-h-9 items-center gap-2 border border-sky-400/40 bg-slate-950/85 px-4 py-2 font-mono-tech text-xs tracking-[0.2em] text-sky-300 uppercase backdrop-blur-md transition hover:border-amber-400 hover:text-amber-300 sm:bottom-5 sm:right-5 cursor-pointer hud-chamfer-sm"
         >
           <SkipForward className="h-3.5 w-3.5" />
           SKIP BREACH
+        </button>
+      )}
+
+      {/* Non-blocking audio unlock pill (autoplay policy) */}
+      {audioLocked && phase !== 'morph_topbar' && (
+        <button
+          type="button"
+          onClick={() => {
+            void soundEngine.unlock();
+          }}
+          className="fixed bottom-[72px] left-4 right-4 z-[75] flex min-h-9 items-center justify-center gap-2.5 border border-amber-400/55 bg-slate-950/85 px-3.5 py-2 font-mono-tech text-[10px] tracking-[0.14em] sm:bottom-5 sm:left-5 sm:right-auto sm:justify-start sm:tracking-[0.18em] text-amber-200 uppercase shadow-[0_0_22px_rgba(245,158,11,0.28)] backdrop-blur-md transition hover:border-amber-300 hover:bg-amber-950/50 cursor-pointer hud-chamfer-sm"
+          title="Audio is blocked by the browser until you interact. Click to engage."
+        >
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-70" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
+          </span>
+          <Volume2 className="h-3.5 w-3.5" />
+          <span>AUDIO LOCKED</span>
+          <span className="text-amber-500/60">·</span>
+          <span className="text-sky-200/90">
+            <span className="hidden sm:inline">CLICK TO </span>ENGAGE
+          </span>
         </button>
       )}
 
@@ -238,7 +359,7 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
                     : 'bg-sky-400 animate-pulse'
               }`}
             />
-            <span className="truncate">
+            <span className="leading-snug">
               {phase === 'jarvis_center' && 'J.A.R.V.I.S. // NEURAL CORE ONLINE'}
               {phase === 'branching' && 'SCANNING EXTERNAL DEFENSE NETWORKS...'}
               {phase === 'approaching' && 'TARGET LOCKED // S.H.I.E.L.D. MAINFRAME'}
@@ -259,7 +380,7 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
           <div
             className="absolute left-1/2 top-1/2 transition-transform duration-[1150ms] ease-in-out"
             style={{
-              transform: `translate(${matOffsetX}px, ${matOffsetY}px)`,
+              transform: `translate(${matOffsetX}px, ${matOffsetY}px) scale(${worldScale})`,
             }}
           >
             {/* SVG Circuit Lines anchored to JARVIS at (0, 0) */}
@@ -314,6 +435,7 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
                       <text
                         x={b.tx}
                         y={b.ty + 4}
+                        className={isShortViewport && isMobile && b.ty < -180 ? 'hidden' : undefined}
                         textAnchor={b.align}
                         fill="#7dd3fc"
                         fontSize="10"
@@ -413,7 +535,7 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
                   }`}
                 />
               </div>
-              <div className="mt-2 font-display text-[11px] md:text-xs tracking-[0.35em] text-amber-300/95 uppercase">
+              <div className="mt-2 max-md:absolute max-md:bottom-full max-md:left-1/2 max-md:mb-2 max-md:mt-0 max-md:-translate-x-1/2 max-md:whitespace-nowrap font-display text-[11px] md:text-xs tracking-[0.35em] text-amber-300/95 uppercase">
                 J.A.R.V.I.S.
               </div>
             </div>
@@ -510,24 +632,32 @@ export const BreachIntro: React.FC<BreachIntroProps> = ({ onComplete }) => {
             }`}
           >
             <div className="mb-3.5 flex items-center justify-between border-b border-current/20 pb-2.5">
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <img
                   src="/assets/shieldlogo.png"
                   alt="S.H.I.E.L.D."
-                  className="h-7 w-7 rounded-full"
+                  className="h-7 w-7 shrink-0 rounded-full"
                 />
                 <span
-                  className={`font-mono-tech text-[10px] md:text-[11px] tracking-[0.22em] uppercase ${
+                  className={`min-w-0 truncate font-mono-tech text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.12em] sm:tracking-[0.18em] md:tracking-[0.22em] uppercase ${
                     isCompromised ? 'text-amber-300' : 'text-sky-300'
                   }`}
                 >
-                  {isCompromised
-                    ? 'SECURITY OVERRIDE // ROOT SESSION'
-                    : 'S.H.I.E.L.D. TACTICAL DATABASE // AUTH VERIFIED'}
+                  {isCompromised ? (
+                    <>
+                      <span className="sm:hidden">SECURITY OVERRIDE // ROOT</span>
+                      <span className="hidden sm:inline">SECURITY OVERRIDE // ROOT SESSION</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sm:hidden">S.H.I.E.L.D. // AUTH VERIFIED</span>
+                      <span className="hidden sm:inline">S.H.I.E.L.D. TACTICAL DATABASE // AUTH VERIFIED</span>
+                    </>
+                  )}
                 </span>
               </div>
               <span
-                className={`font-mono-tech text-[10px] tracking-[0.18em] px-2 py-0.5 border ${
+                className={`shrink-0 font-mono-tech text-[10px] tracking-[0.18em] px-2 py-0.5 border ${
                   isCompromised
                     ? 'border-amber-400/65 bg-amber-500/20 text-amber-200'
                     : 'border-sky-400/55 bg-sky-500/15 text-sky-200'

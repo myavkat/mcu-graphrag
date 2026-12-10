@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar,
   Shield,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { LATEST_NEWS, NODE_BY_SLUG } from '../lib/dossiers';
 import type { NewsItem } from '../lib/types';
+import { soundEngine } from '../lib/sound';
 
 interface LatestNewsProps {
   onOpenDossier: (slug: string) => void;
@@ -99,17 +100,38 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
 }) => {
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
 
+  const openBriefing = (item: NewsItem) => {
+    soundEngine.play('ui_click', { volume: 0.8 });
+    soundEngine.play('modal_open', { volume: 0.75 });
+    setSelectedNews(item);
+  };
+
+  const closeBriefing = useCallback(() => {
+    soundEngine.play('modal_close', { volume: 0.7 });
+    setSelectedNews(null);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedNews) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeBriefing();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNews, closeBriefing]);
+
   return (
     <section className="relative flex h-full flex-col bg-slate-950/55">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-sky-400/20 bg-sky-950/20 px-5 py-3">
-        <div className="flex items-center gap-2.5">
-          <Shield className="h-4 w-4 text-sky-400" />
-          <div>
-            <h2 className="font-display text-xs md:text-sm font-bold tracking-[0.18em] text-sky-100 uppercase">
-              LATEST S.H.I.E.L.D. INTEL DISPATCHES
+      <div className="flex items-center justify-between gap-3 border-b border-sky-400/20 bg-sky-950/20 px-3 py-2.5 sm:px-4 lg:px-5 md:h-14">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Shield className="h-4 w-4 shrink-0 text-sky-400" />
+          <div className="min-w-0">
+            <h2 className="truncate font-display text-xs xl:text-sm font-bold tracking-[0.14em] sm:tracking-[0.18em] text-sky-100 uppercase">
+              <span className="xl:hidden">INTEL DISPATCHES</span>
+              <span className="hidden xl:inline">LATEST S.H.I.E.L.D. INTEL DISPATCHES</span>
             </h2>
-            <p className="font-mono-tech text-[10px] tracking-[0.15em] text-sky-400/70 uppercase">
+            <p className="hidden xl:block font-mono-tech text-[10px] tracking-[0.15em] text-sky-400/70 uppercase">
               PHASE 1 GLOBAL THREAT &amp; INCIDENT FEED
             </p>
           </div>
@@ -117,11 +139,16 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
 
         <button
           type="button"
-          onClick={onLoadFullGraph}
-          className="flex items-center gap-1.5 border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 font-mono-tech text-[10px] tracking-[0.16em] text-sky-200 uppercase transition hover:border-sky-300 hover:bg-sky-500/25 cursor-pointer hud-chamfer-sm"
+          onClick={() => {
+            soundEngine.play('ui_click', { volume: 0.8 });
+            onLoadFullGraph();
+          }}
+          onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
+          className="flex h-9 shrink-0 items-center gap-1.5 border border-sky-400/40 bg-sky-500/15 px-2.5 py-0 font-mono-tech text-[10px] tracking-[0.16em] text-sky-200 uppercase transition hover:border-sky-300 hover:bg-sky-500/25 sm:px-3 cursor-pointer hud-chamfer-sm"
         >
           <Network className="h-3.5 w-3.5" />
-          EXPLORE 45-NODE GRAPH
+          <span className="xl:hidden">45-NODE GRAPH</span>
+          <span className="hidden xl:inline">EXPLORE 45-NODE GRAPH</span>
         </button>
       </div>
 
@@ -131,7 +158,8 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
           {LATEST_NEWS.map((item, idx) => (
             <article
               key={item.id}
-              onClick={() => setSelectedNews(item)}
+              onClick={() => openBriefing(item)}
+              onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
               className={`group flex flex-col overflow-hidden border border-sky-400/25 bg-slate-900/70 transition-all duration-300 hover:border-sky-300/75 hover:shadow-[0_0_28px_rgba(56,189,248,0.16)] cursor-pointer hud-chamfer ${
                 idx === 0 ? 'xl:col-span-2' : ''
               }`}
@@ -173,28 +201,33 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
       {selectedNews && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md"
-          onClick={() => setSelectedNews(null)}
+          onClick={closeBriefing}
         >
           <div
             className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden border-2 border-sky-400/55 bg-slate-950/95 shadow-[0_0_60px_rgba(56,189,248,0.28)] hud-chamfer"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-sky-400/25 bg-sky-950/40 px-5 py-3">
-              <div className="flex items-center gap-2.5 font-mono-tech text-xs tracking-[0.2em] text-sky-200 uppercase">
-                <Shield className="h-4 w-4 text-sky-400" />
-                <span>S.H.I.E.L.D. INTEL BRIEFING // {selectedNews.code}</span>
+            <div className="flex items-center justify-between gap-3 border-b border-sky-400/25 bg-sky-950/40 px-3 py-2.5 sm:px-5 sm:py-3">
+              <div className="flex min-w-0 items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.14em] sm:text-xs sm:tracking-[0.2em] text-sky-200 uppercase">
+                <Shield className="h-4 w-4 shrink-0 text-sky-400" />
+                <span className="truncate">
+                  <span className="sm:hidden">INTEL BRIEFING // {selectedNews.code}</span>
+                  <span className="hidden sm:inline">S.H.I.E.L.D. INTEL BRIEFING // {selectedNews.code}</span>
+                </span>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedNews(null)}
-                className="flex h-8 w-8 items-center justify-center border border-sky-400/40 bg-slate-900 text-sky-200 transition hover:border-amber-400 hover:text-amber-300 cursor-pointer"
+                onClick={closeBriefing}
+                onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
+                aria-label="Close intel briefing"
+                className="flex h-9 w-9 shrink-0 items-center justify-center border border-sky-400/40 bg-slate-900 text-sky-200 transition hover:border-amber-400 hover:text-amber-300 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="overflow-y-auto p-6 space-y-5 hud-scroll">
+            <div className="overflow-y-auto p-4 sm:p-6 space-y-5 hud-scroll">
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-2 font-mono-tech text-[11px] tracking-[0.16em] uppercase">
                   <span className="border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-sky-200">
@@ -230,9 +263,11 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
                         key={slug}
                         type="button"
                         onClick={() => {
+                          soundEngine.play('ui_click', { volume: 0.8 });
                           setSelectedNews(null);
                           onOpenDossier(slug);
                         }}
+                        onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
                         className="flex items-center gap-1.5 border border-sky-400/40 bg-sky-950/50 px-3 py-1.5 font-mono-tech text-xs text-sky-100 transition hover:border-sky-300 hover:bg-sky-500/25 cursor-pointer hud-chamfer-sm"
                       >
                         <span>{entry.name}</span>
@@ -251,9 +286,11 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
                   type="button"
                   onClick={() => {
                     const q = selectedNews.sampleQuery;
+                    soundEngine.play('ui_click', { volume: 0.8 });
                     setSelectedNews(null);
                     onRunQuery(q);
                   }}
+                  onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
                   className="flex items-center gap-2 border border-amber-400/70 bg-amber-500/20 px-4 py-2 font-mono-tech text-xs font-semibold tracking-[0.16em] text-amber-200 uppercase transition hover:bg-amber-500/35 cursor-pointer hud-chamfer-sm"
                 >
                   <Terminal className="h-4 w-4" />

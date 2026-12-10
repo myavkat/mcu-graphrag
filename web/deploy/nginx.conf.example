@@ -23,7 +23,7 @@ server {
     listen [::]:443 ssl http2;
     server_name shield-graphrag.example.com;
 
-    client_max_body_size 16k;
+    client_max_body_size 64k;
 
     ssl_certificate     /etc/letsencrypt/live/shield-graphrag.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/shield-graphrag.example.com/privkey.pem;

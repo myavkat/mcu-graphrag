@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   X,
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { DossierPayload, DossierRelation } from '../lib/types';
 import { EntityAvatar } from './EntityAvatar';
+import { soundEngine } from '../lib/sound';
 
 interface DossierModalProps {
   slug: string;
@@ -29,14 +30,26 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
+  const closingRef = useRef(false);
+
+  const closeModal = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    soundEngine.play('modal_close', { volume: 0.8 });
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    soundEngine.play('modal_open', { volume: 0.8 });
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeModal();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [closeModal]);
 
   useEffect(() => {
     let active = true;
@@ -65,6 +78,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   }, [slug]);
 
   const handleJump = (targetSlug: string) => {
+    soundEngine.play('ui_click', { volume: 0.75 });
     setHistory((prev) => [...prev, slug]);
     onNavigateSlug(targetSlug);
   };
@@ -88,6 +102,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
         key={`${rel.type}-${rel.target.slug}-${idx}`}
         type="button"
         onClick={() => handleJump(rel.target.slug)}
+        onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
         className={`group flex items-center justify-between gap-2.5 border p-2 text-left transition cursor-pointer hud-chamfer-sm ${
           isTempadLeak
             ? 'border-red-500/55 bg-red-950/30 hover:border-red-400 hover:bg-red-950/50 animate-tempad-glitch'
@@ -143,11 +158,11 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 md:p-6 backdrop-blur-md"
-      onClick={onClose}
+      onClick={closeModal}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden border-2 transition-colors duration-300 hud-chamfer ${
+        className={`relative flex h-[92dvh] max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden border-2 transition-colors duration-300 hud-chamfer ${
           isDeadpool
             ? 'border-red-500/80 bg-[#120406]/95 shadow-[0_0_80px_rgba(239,68,68,0.35)]'
             : 'border-sky-400/65 bg-[#05101e]/95 shadow-[0_0_80px_rgba(56,189,248,0.28)]'
@@ -157,10 +172,10 @@ export const DossierModal: React.FC<DossierModalProps> = ({
         {isDeadpool && (
           <div className="shrink-0 border-b-2 border-yellow-400 bg-yellow-400 text-zinc-950">
             <div className="deadpool-hazard-stripe h-1.5 w-full" />
-            <div className="flex items-center justify-between gap-3 px-4 py-1.5 font-mono-tech text-[11px] md:text-xs font-extrabold tracking-[0.14em] uppercase">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-3 px-3 py-1.5 font-mono-tech text-[9px] leading-snug sm:text-[11px] md:text-xs font-extrabold tracking-[0.12em] sm:tracking-[0.14em] uppercase">
+              <div className="flex min-w-0 items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>
+                <span className="min-w-0">
                   // WARNING: CORRUPTED DATA PACKET [ORIGIN: UNKNOWN TEMPAD // USER: W. WILSON]
                 </span>
               </div>
@@ -173,18 +188,22 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
         {/* TOP DOSSIER HEADER BAR */}
         <div
-          className={`flex shrink-0 items-center justify-between border-b px-5 py-3 ${
+          className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3 ${
             isDeadpool
               ? 'border-red-500/35 bg-red-950/50'
               : 'border-sky-400/25 bg-sky-950/35'
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {history.length > 0 && (
               <button
                 type="button"
-                onClick={handleBack}
-                className={`flex items-center gap-1 border px-2.5 py-1 font-mono-tech text-[10px] tracking-wider uppercase transition cursor-pointer ${
+                onClick={() => {
+                  soundEngine.play('ui_click', { volume: 0.75 });
+                  handleBack();
+                }}
+                onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
+                className={`flex h-8 shrink-0 items-center gap-1 border px-2 font-mono-tech text-[10px] tracking-wider uppercase transition cursor-pointer sm:px-2.5 ${
                   isDeadpool
                     ? 'border-red-400/50 bg-red-950/60 text-red-200 hover:bg-red-900/60'
                     : 'border-sky-400/40 bg-slate-900 text-sky-200 hover:border-sky-300'
@@ -198,21 +217,29 @@ export const DossierModal: React.FC<DossierModalProps> = ({
             <img
               src={isDeadpool ? '/assets/deadpool_icon.png' : '/assets/shieldlogo.png'}
               alt={isDeadpool ? 'Deadpool' : 'S.H.I.E.L.D.'}
-              className="h-8 w-8 rounded-full object-contain"
+              className="h-7 w-7 shrink-0 rounded-full object-contain sm:h-8 sm:w-8"
             />
 
-            <div>
+            <div className="min-w-0">
               <div
-                className={`font-display text-xs md:text-sm font-bold tracking-[0.22em] uppercase ${
+                className={`truncate font-display text-[11px] sm:text-xs md:text-sm font-bold tracking-[0.16em] sm:tracking-[0.22em] uppercase ${
                   isDeadpool ? 'text-red-300' : 'text-sky-200'
                 }`}
               >
-                {isDeadpool
-                  ? 'CORRUPTED ARCHIVE // META-REALITY FILE'
-                  : 'S.H.I.E.L.D. PERSONNEL & ASSET FILES'}
+                {isDeadpool ? (
+                  <>
+                    CORRUPTED ARCHIVE
+                    <span className="hidden sm:inline"> // META-REALITY FILE</span>
+                  </>
+                ) : (
+                  <>
+                    S.H.I.E.L.D. FILE
+                    <span className="hidden sm:inline"> // PERSONNEL &amp; ASSET FILES</span>
+                  </>
+                )}
               </div>
               <div
-                className={`font-mono-tech text-[10px] tracking-[0.16em] uppercase ${
+                className={`truncate font-mono-tech text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.16em] uppercase ${
                   isDeadpool ? 'text-red-400/80' : 'text-sky-400/75'
                 }`}
               >
@@ -224,8 +251,10 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
-            className={`flex h-9 w-9 items-center justify-center border transition cursor-pointer ${
+            onClick={closeModal}
+            onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
+            aria-label="Close dossier"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center border transition cursor-pointer ${
               isDeadpool
                 ? 'border-red-400/60 bg-red-950/70 text-red-200 hover:bg-red-500/30'
                 : 'border-sky-400/50 bg-slate-900/90 text-sky-200 hover:border-amber-400 hover:text-amber-300'
@@ -238,7 +267,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
         {/* BODY CONTENT */}
         <div
-          className={`relative flex-1 overflow-y-auto p-5 md:p-7 ${
+          className={`relative flex-1 overflow-y-auto p-4 sm:p-5 md:p-7 ${
             isDeadpool ? 'deadpool-scroll' : 'hud-scroll'
           }`}
         >
@@ -262,9 +291,39 @@ export const DossierModal: React.FC<DossierModalProps> = ({
               {error || 'Dossier not found.'}
             </div>
           ) : (
-            <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <>
+            <div className="relative z-10 mb-5 space-y-4 md:hidden">
+              {/* Mobile-first subject banner so the identity is visible before the portrait */}
+              <div
+                className={`border-l-4 px-4 py-3 ${
+                  isDeadpool
+                    ? 'border-red-500 bg-gradient-to-r from-red-600/30 via-red-950/40 to-transparent'
+                    : 'border-sky-400 bg-gradient-to-r from-sky-500/25 via-sky-950/35 to-transparent'
+                }`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="min-w-0 break-words font-display text-[22px] font-extrabold tracking-wider text-white uppercase">
+                    {data.node.name}
+                  </h2>
+                  <span
+                    className={`font-mono-tech text-[10px] tracking-[0.16em] uppercase ${
+                      isDeadpool ? 'text-yellow-300' : 'text-sky-300'
+                    }`}
+                  >
+                    {data.profile.classification}
+                  </span>
+                </div>
+                {data.node.properties.alias && (
+                  <div className="mt-1 font-display text-xs tracking-[0.2em] text-sky-300/90 uppercase">
+                    CODENAME // {String(data.node.properties.alias)}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-12">
               {/* LEFT COLUMN: Framed Portrait + Core Telemetry */}
-              <div className="lg:col-span-4 space-y-4">
+              <div className="md:col-span-4 space-y-4">
                 <div
                   className={`relative overflow-hidden border-2 p-1.5 hud-chamfer ${
                     isDeadpool
@@ -278,7 +337,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                     image={data.node.image}
                     isDeadpool={isDeadpool}
                     size="lg"
-                    className="aspect-[4/4.5] w-full hud-chamfer-sm"
+                    className="h-[230px] w-full sm:h-[280px] md:h-auto md:aspect-[4/4.5] hud-chamfer-sm"
                   />
                   <div
                     className={`mt-1.5 flex items-center justify-between px-2 py-1 font-mono-tech text-[10px] tracking-[0.16em] uppercase ${
@@ -331,9 +390,11 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                   type="button"
                   onClick={() => {
                     const q = `Tell me everything connected to ${data.node.name} in the graph.`;
-                    onClose();
+                    soundEngine.play('ui_click', { volume: 0.75 });
+                    closeModal();
                     onAskAboutEntity(q);
                   }}
+                  onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
                   className={`flex w-full items-center justify-center gap-2 border px-4 py-2.5 font-mono-tech text-xs font-semibold tracking-[0.16em] uppercase transition cursor-pointer hud-chamfer-sm ${
                     isDeadpool
                       ? 'border-yellow-400/70 bg-yellow-400/15 text-yellow-200 hover:bg-yellow-400/25'
@@ -346,17 +407,17 @@ export const DossierModal: React.FC<DossierModalProps> = ({
               </div>
 
               {/* RIGHT COLUMN: Name Banner, Properties, Bio, Deadpool Note, Relations */}
-              <div className="lg:col-span-8 space-y-5">
+              <div className="md:col-span-8 space-y-5">
                 {/* Big Subject Name Banner (inspired by captain_america_shield_page.png) */}
                 <div
-                  className={`border-l-4 px-5 py-3.5 ${
+                  className={`hidden md:block border-l-4 px-5 py-3.5 ${
                     isDeadpool
                       ? 'border-red-500 bg-gradient-to-r from-red-600/30 via-red-950/40 to-transparent'
                       : 'border-sky-400 bg-gradient-to-r from-sky-500/25 via-sky-950/35 to-transparent'
                   }`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="font-display text-2xl md:text-4xl font-extrabold tracking-wider text-white uppercase">
+                    <h2 className="min-w-0 break-words font-display text-2xl md:text-4xl font-extrabold tracking-wider text-white uppercase">
                       {data.node.name}
                     </h2>
                     <span
@@ -503,6 +564,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 )}
               </div>
             </div>
+            </>
           )}
         </div>
       </div>

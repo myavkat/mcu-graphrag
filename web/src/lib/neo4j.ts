@@ -89,6 +89,35 @@ export interface CatalogEntry {
 const CATALOG_TTL_MS = 5 * 60 * 1000;
 let catalogCache: { entries: CatalogEntry[]; fetchedAt: number } | null = null;
 
+/**
+ * Code-unit comparison. `localeCompare` depends on the host locale, which would
+ * make the serialized catalog differ between machines and restarts.
+ */
+function compareCatalogText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Produces a canonical, byte-stable catalog entry: fixed key order, sorted
+ * labels. The catalog is embedded verbatim in the LLM system prompt, so any
+ * ordering drift would invalidate the provider's KV prefix cache.
+ */
+function canonicalizeCatalogEntry(entry: CatalogEntry): CatalogEntry {
+  return {
+    name: entry.name,
+    labels: [...entry.labels].sort(compareCatalogText),
+    alias: entry.alias,
+  };
+}
+
+function compareCatalogEntries(a: CatalogEntry, b: CatalogEntry): number {
+  const byName = compareCatalogText(a.name, b.name);
+  if (byName !== 0) return byName;
+  const byLabels = compareCatalogText(a.labels.join(','), b.labels.join(','));
+  if (byLabels !== 0) return byLabels;
+  return compareCatalogText(a.alias ?? '', b.alias ?? '');
+}
+
 export async function getEntityCatalog(): Promise<CatalogEntry[]> {
   const now = Date.now();
   if (catalogCache && now - catalogCache.fetchedAt < CATALOG_TTL_MS) {
@@ -110,11 +139,14 @@ export async function getEntityCatalog(): Promise<CatalogEntry[]> {
       {},
       { timeout: 15000 }
     );
-    const entries = res.records.map((r) => ({
-      name: String(r.get('name')),
-      labels: (r.get('labels') as string[]) || [],
-      alias: r.get('alias') ? String(r.get('alias')) : null,
-    }));
+    const entries = res.records
+      .map((r) => ({
+        name: String(r.get('name')),
+        labels: (r.get('labels') as string[]) || [],
+        alias: r.get('alias') ? String(r.get('alias')) : null,
+      }))
+      .map(canonicalizeCatalogEntry)
+      .sort(compareCatalogEntries);
     catalogCache = { entries, fetchedAt: now };
     return entries;
   } finally {

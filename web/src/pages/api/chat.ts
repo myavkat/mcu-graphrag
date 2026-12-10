@@ -6,9 +6,19 @@ import {
   getEntityCatalog,
 } from '../../lib/neo4j';
 import {
-  generateCypher,
-  generateNaturalAnswer,
+  ASSISTANT_FALLBACK_SESSION_ID,
+  ONEOFF_SESSION_ID,
   OpenRouterError,
+  appendAnswerRequest,
+  appendCypherAttempt,
+  appendCypherRetry,
+  buildUnifiedSystemPrompt,
+  callOpenRouter,
+  cleanCypherResponse,
+  emptyUsage,
+  mergeUsage,
+  type ChatMessage,
+  type HistoryMessage,
 } from '../../lib/openrouter';
 import {
   checkChatRateLimit,
@@ -17,10 +27,34 @@ import {
 } from '../../lib/rateLimit';
 
 const MAX_ATTEMPTS = 3;
-const MAX_BODY_BYTES = 4096;
+/** 32 KB: 20 history messages x 1500 chars plus the question and JSON framing. */
+const MAX_BODY_BYTES = 32768;
 const MAX_QUESTION_CHARS = 500;
+const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_CHARS = 1500;
+const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const GENERIC_ERROR =
   'The knowledge assistant is temporarily unavailable. Please retry shortly.';
+
+type ChatMode = 'assistant' | 'oneoff';
+
+interface PreparedChat {
+  question: string;
+  mode: ChatMode;
+  sessionId: string;
+  history: HistoryMessage[];
+}
+
+interface ValidationFailure {
+  ok: false;
+  error: string;
+  code: string;
+}
+
+interface ValidationSuccess<T> {
+  ok: true;
+  value: T;
+}
 
 function rateLimitHeaders(result: RateLimitResult): Record<string, string> {
   const headers: Record<string, string> = {
@@ -95,6 +129,144 @@ function sanitizeQuestion(value: unknown): string | null {
   return cleaned;
 }
 
+/**
+ * Strips control characters but keeps newlines and tabs so multi-line prior
+ * answers stay readable in the LLM history. Deterministic: the same stored
+ * turn always sanitizes to the same text, which keeps cache prefixes stable.
+ */
+function sanitizeHistoryContent(value: string): string {
+  return value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, MAX_HISTORY_CHARS);
+}
+
+function validateHistory(
+  raw: unknown
+): ValidationSuccess<HistoryMessage[]> | ValidationFailure {
+  if (raw === undefined || raw === null) return { ok: true, value: [] };
+  if (!Array.isArray(raw)) {
+    return { ok: false, error: 'History must be an array.', code: 'INVALID_HISTORY' };
+  }
+  if (raw.length > MAX_HISTORY_MESSAGES) {
+    return {
+      ok: false,
+      error: `History is limited to ${MAX_HISTORY_MESSAGES} messages.`,
+      code: 'INVALID_HISTORY',
+    };
+  }
+
+  const history: HistoryMessage[] = [];
+  for (let index = 0; index < raw.length; index += 1) {
+    const item: unknown = raw[index];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return {
+        ok: false,
+        error: 'Each history item must be an object with role and content.',
+        code: 'INVALID_HISTORY',
+      };
+    }
+    const record = item as Record<string, unknown>;
+    const role = record.role;
+    if (role !== 'user' && role !== 'assistant') {
+      return {
+        ok: false,
+        error: 'Each history item role must be user or assistant.',
+        code: 'INVALID_HISTORY',
+      };
+    }
+    const expectedRole = index % 2 === 0 ? 'user' : 'assistant';
+    if (role !== expectedRole) {
+      return {
+        ok: false,
+        error: 'History must alternate user and assistant messages, starting with user.',
+        code: 'INVALID_HISTORY',
+      };
+    }
+    if (typeof record.content !== 'string') {
+      return {
+        ok: false,
+        error: 'Each history message content must be a string.',
+        code: 'INVALID_HISTORY',
+      };
+    }
+    const content = sanitizeHistoryContent(record.content);
+    if (!content) {
+      return {
+        ok: false,
+        error: 'History messages must not be empty after sanitization.',
+        code: 'INVALID_HISTORY',
+      };
+    }
+    history.push({ role, content });
+  }
+
+  if (history.length > 0 && history[history.length - 1].role !== 'assistant') {
+    return {
+      ok: false,
+      error: 'History must contain complete user and assistant turns.',
+      code: 'INVALID_HISTORY',
+    };
+  }
+
+  return { ok: true, value: history };
+}
+
+function prepareChat(body: unknown): ValidationSuccess<PreparedChat> | ValidationFailure {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, error: 'Invalid JSON body.', code: 'INVALID_JSON' };
+  }
+  const record = body as Record<string, unknown>;
+
+  const question = sanitizeQuestion(record.question);
+  if (!question) {
+    return {
+      ok: false,
+      error: `Question must be 1-${MAX_QUESTION_CHARS} characters after stripping control characters.`,
+      code: 'INVALID_QUESTION',
+    };
+  }
+
+  let mode: ChatMode = 'assistant';
+  if (record.mode !== undefined) {
+    if (record.mode !== 'assistant' && record.mode !== 'oneoff') {
+      return {
+        ok: false,
+        error: "Mode must be either 'assistant' or 'oneoff'.",
+        code: 'INVALID_MODE',
+      };
+    }
+    mode = record.mode;
+  }
+
+  let sessionId = '';
+  if (record.sessionId !== undefined && record.sessionId !== null && record.sessionId !== '') {
+    if (
+      typeof record.sessionId !== 'string' ||
+      !SESSION_ID_PATTERN.test(record.sessionId)
+    ) {
+      return {
+        ok: false,
+        error: 'Session id must be a 1-64 character UUID or slug.',
+        code: 'INVALID_SESSION_ID',
+      };
+    }
+    sessionId = record.sessionId;
+  }
+
+  let history: HistoryMessage[] = [];
+  if (mode === 'assistant') {
+    const validatedHistory = validateHistory(record.history);
+    if (!validatedHistory.ok) return validatedHistory;
+    history = validatedHistory.value;
+  }
+
+  return { ok: true, value: { question, mode, sessionId, history } };
+}
+
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   const ip = getClientIp(request, clientAddress);
   const slot = checkChatRateLimit(ip);
@@ -111,8 +283,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     );
   }
 
-  let question = '';
-  let handedOff = false;
+  let prepared: PreparedChat | null = null;
 
   try {
     if (request.signal.aborted) {
@@ -125,7 +296,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
         return jsonResponse(
           413,
-          { error: 'Request body exceeds the 4096 byte limit.', code: 'PAYLOAD_TOO_LARGE' },
+          {
+            error: 'Request body exceeds the 32768 byte (32 KB) limit.',
+            code: 'PAYLOAD_TOO_LARGE',
+          },
           rateLimitHeaders(slot)
         );
       }
@@ -135,7 +309,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (rawBody === null) {
       return jsonResponse(
         413,
-        { error: 'Request body exceeds the 4096 byte limit.', code: 'PAYLOAD_TOO_LARGE' },
+        {
+          error: 'Request body exceeds the 32768 byte (32 KB) limit.',
+          code: 'PAYLOAD_TOO_LARGE',
+        },
         rateLimitHeaders(slot)
       );
     }
@@ -151,33 +328,16 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       );
     }
 
-    const rawQuestion =
-      parsed && typeof parsed === 'object' && 'question' in parsed
-        ? (parsed as { question?: unknown }).question
-        : undefined;
-
-    if (typeof rawQuestion !== 'string') {
+    const validation = prepareChat(parsed);
+    if (!validation.ok) {
       return jsonResponse(
         400,
-        { error: 'Question is required.', code: 'INVALID_QUESTION' },
+        { error: validation.error, code: validation.code },
         rateLimitHeaders(slot)
       );
     }
 
-    const sanitized = sanitizeQuestion(rawQuestion);
-    if (!sanitized) {
-      return jsonResponse(
-        400,
-        {
-          error: `Question must be 1-${MAX_QUESTION_CHARS} characters after stripping control characters.`,
-          code: 'INVALID_QUESTION',
-        },
-        rateLimitHeaders(slot)
-      );
-    }
-
-    question = sanitized;
-    handedOff = true;
+    prepared = validation.value;
   } catch (err: unknown) {
     console.error('[api/chat] failed to prepare request:', err);
     return jsonResponse(
@@ -186,8 +346,23 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       rateLimitHeaders(slot)
     );
   } finally {
-    if (!handedOff) slot.release();
+    // The stream owns the slot once a request is accepted.
+    if (!prepared) slot.release();
   }
+
+  if (!prepared) {
+    return jsonResponse(
+      500,
+      { error: GENERIC_ERROR, code: 'INTERNAL_ERROR' },
+      rateLimitHeaders(slot)
+    );
+  }
+
+  const { question, mode, history } = prepared;
+  const sessionHeader =
+    mode === 'oneoff'
+      ? ONEOFF_SESSION_ID
+      : prepared.sessionId || ASSISTANT_FALLBACK_SESSION_ID;
 
   const encoder = new TextEncoder();
 
@@ -215,6 +390,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         }
       };
 
+      // Aggregated across every LLM call in this turn.
+      let usage = emptyUsage();
+
       try {
         if (request.signal.aborted) return;
 
@@ -226,9 +404,22 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         const catalog = await getEntityCatalog();
         if (request.signal.aborted) return;
 
-        const sessionId = crypto.randomUUID();
+        // ONE static system prompt for Cypher, retries and answer synthesis.
+        // It is a pure function of the canonical catalog, so repeated requests
+        // hit the provider's KV prefix cache.
+        const systemPrompt = buildUnifiedSystemPrompt(catalog);
+        let conversation: ChatMessage[] = [
+          { role: 'system', content: systemPrompt },
+          ...(mode === 'assistant' ? history : []).map(
+            (message): ChatMessage => ({
+              role: message.role,
+              content: message.content,
+            })
+          ),
+        ];
+        conversation = appendCypherAttempt(conversation, question);
+
         let cypher = '';
-        let feedback = '';
         let finalRows: Record<string, unknown>[] = [];
         let succeeded = false;
 
@@ -243,8 +434,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
                 : `Revising Cypher query (Attempt ${attempt}/${MAX_ATTEMPTS})...`,
           });
 
-          cypher = await generateCypher(question, catalog, feedback, sessionId);
+          // Appends to the SAME chain; never replaces earlier messages.
+          const generation = await callOpenRouter(conversation, sessionHeader);
           if (request.signal.aborted) return;
+
+          usage = mergeUsage(usage, generation.usage);
+          send('usage', usage);
+
+          cypher = cleanCypherResponse(generation.text);
 
           const toolId = `neo4j-attempt-${attempt}`;
           const label =
@@ -275,16 +472,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
               durationMs: execResult.durationMs,
             });
 
-            if (attempt < MAX_ATTEMPTS && execResult.status !== 'rejected') {
-              feedback = `\nFix this rejected query: ${cypher}\nNeo4j error: ${execResult.error}`;
-              continue;
-            }
-            // If rejected or exhausted retries, stop retrying
-            if (execResult.status === 'rejected') {
-              feedback = `\nThis query was rejected as non-read-only or invalid: ${cypher}\nReason: ${execResult.error}\nGenerate a single read-only MATCH query.`;
-              if (attempt < MAX_ATTEMPTS) continue;
-            }
-            break;
+            if (attempt >= MAX_ATTEMPTS) break;
+
+            const errorText = execResult.error || 'Unknown Neo4j error';
+            const feedback =
+              execResult.status === 'rejected'
+                ? `The previous statement was rejected as non-read-only or invalid: ${errorText}. Return one read-only MATCH query without procedures, writes, LOAD or CALL.`
+                : `Neo4j returned an error: ${errorText}. Check the Cypher syntax, labels, relationship types and property names against the schema and the entity catalog. Preserve the original question.`;
+            conversation = appendCypherRetry(conversation, cypher, feedback);
+            continue;
           }
 
           const rows = execResult.rows || [];
@@ -298,7 +494,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
               rows: [],
               durationMs: execResult.durationMs,
             });
-            feedback = `\nThis query returned no rows: ${cypher}\nCheck entity labels and names, relationship types and direction against the schema. Preserve the original question.`;
+            conversation = appendCypherRetry(
+              conversation,
+              cypher,
+              'The previous statement returned 0 rows. Check label names, name spellings, aliases, relationship types and direction against the schema and the entity catalog. Preserve the original question.'
+            );
             continue;
           }
 
@@ -353,8 +553,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
           message: 'Composing S.H.I.E.L.D. intelligence response...',
         });
 
-        const answer = await generateNaturalAnswer(question, finalRows, sessionId);
-        send('answer', { text: answer });
+        // Continue the SAME chain so answer synthesis reuses the entire
+        // Cypher prompt and conversation prefix from the KV cache.
+        conversation = appendAnswerRequest(conversation, cypher, finalRows);
+        const answer = await callOpenRouter(conversation, sessionHeader);
+        usage = mergeUsage(usage, answer.usage);
+        send('usage', usage);
+        send('answer', { text: answer.text });
       } catch (err: unknown) {
         console.error('[api/chat] request failed:', err);
         if (err instanceof OpenRouterError) {
@@ -370,6 +575,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         }
       } finally {
         slot.release();
+        send('usage', usage);
         send('done', {});
         close();
       }

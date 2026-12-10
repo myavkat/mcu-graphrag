@@ -10,6 +10,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import type { ToolCallStep } from '../lib/types';
+import { soundEngine } from '../lib/sound';
 
 interface ToolCallCardProps {
   tool: ToolCallStep;
@@ -64,7 +65,10 @@ export const ToolCallCard: React.FC<ToolCallCardProps> = ({ tool }) => {
       {/* Collapsed header line */}
       <button
         type="button"
-        onClick={() => setExpanded((prev) => !prev)}
+        onClick={() => {
+          soundEngine.play('ui_toggle');
+          setExpanded((prev) => !prev);
+        }}
         className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition hover:bg-sky-500/10 cursor-pointer"
       >
         <div className="flex min-w-0 items-center gap-2">
@@ -74,7 +78,7 @@ export const ToolCallCard: React.FC<ToolCallCardProps> = ({ tool }) => {
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-sky-400/70" />
           )}
           <Database className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-          <span className="truncate font-mono-tech text-[11px] font-medium text-sky-100">
+          <span className="min-w-0 break-words font-mono-tech text-[11px] font-medium leading-tight text-sky-100">
             {tool.label}
           </span>
         </div>
