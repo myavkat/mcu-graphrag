@@ -1,62 +1,34 @@
 # mcu-graphrag
 
-INF 528 – Assignment #4: Knowledge Graph Construction (`LPG + Ontology + Inference = KG`) and GraphRAG (Text2Cypher) Chatbot on **Marvel Cinematic Universe (MCU) – Phase 1**.
+INF 528 – Final Project: Scaling the Knowledge Graph (`LPG + Ontology + Inference + Wikidata = KG`) and GraphRAG (Text2Cypher) System on **Marvel Cinematic Universe (MCU) – Phases 1–6**.
 
-**Live Demo:** [mcu-graphrag.myavkat.com](https://mcu-graphrag.myavkat.com)
-
-## Web App (`web/`)
-
-Interactive Astro + React web interface backed by Neo4j and OpenRouter Text2Cypher (all Neo4j and LLM calls run server-side with read-only Cypher guardrails and per-IP/global rate limiting).
-
-![S.H.I.E.L.D. Tactical Database HUD showing the 45-node MCU Phase 1 graph](assets/web-hud.png)
-
-![Live Text2Cypher query showing generated read-only Cypher, Neo4j result, answer with provenance, and focused subgraph](assets/web-graphrag-query.png)
+> The original Assignment #4 (Phase 1) snapshot is preserved at git tag `assignment-4`.
 
 ## Structure
 
-- `data/` — Selected 5 Wikipedia source pages and flat entity/relationship list
-- `cypher/` — Neo4j Cypher scripts
-- `ontology/` — RDFS ontology (Turtle) and the rdflib/rdflib-neo4j loader
-- `report/` — Report notes and deliverables
-- `slides/` — Beamer presentation deck
-- `web/` — Hosted GraphRAG web app and VPS deployment templates
-- [`MCU_GraphRAG.ipynb`](MCU_GraphRAG.ipynb) — Google Colab chatbot and five test cases
+- `data/` — Verified Wikipedia/Wikidata source register (`data/sources.md`) and Phase 1 archive (`data/sources/`)
+- `cypher/` — Neo4j Cypher scripts (`01_lpg_create.cypher` for Step 1 LPG; `05_wikidata_enrichment.cypher` for Step 6 Wikidata enrichment; Steps 2–5 scripts to be added by teammates)
+- `wikidata/` — Reproducible Wikidata SPARQL enrichment pipeline (`fetch_wikidata.py`), entity-linking table (`wikidata_links.csv`), cached SPARQL output (`wikidata_cache.json`), and ambiguity report with Wikidata-only chatbot queries (`ambiguity_report.md`)
+- `docs/STEP1_STEP6_SUMMARY.md` — Factual schema reference for Step 1 and Step 6 (labels, properties, relationships, provenance)
+- `ontology/`, `MCU_GraphRAG.ipynb`, `report/`, `slides/`, `web/` — Carried over from Assignment #4 for teammates to extend in Steps 2–5
 
-## Running Task 1 (LPG)
+## Graph Overview (Steps 1 & 6)
 
-Run `cypher/01_lpg_create.cypher` in Neo4j Browser or Aura to create the 45-node, 91-relationship Labeled Property Graph.
+- **Step 1 Explicit LPG (`cypher/01_lpg_create.cypher`)**: 160 nodes (23 Films, 6 Series, 23 Heroes, 18 Villains, 23 Allies, 6 AIEntities, 22 Directors, 13 Organizations, 5 InfinityStones, 5 Weapons, 1 Relic, 5 Locations, 4 Universes, 6 Phases) and 449 explicit relationships (`provenance: "explicit"`).
+- **Step 6 Wikidata Enrichment (`cypher/05_wikidata_enrichment.cypher`)**: 138/145 nodes linked (136 unique QIDs verified live), 319 `source: "wikidata"` edges (`PRESENT_IN_WORK`, `DISTRIBUTED_BY`, `PRODUCED_BY`), and 21 additional `:Organization` nodes (181 total nodes, 768 total explicit + Wikidata edges). Independent of Step 2 ontology/inference choices.
 
-## Running Task 2 (Ontology & Inference → Knowledge Graph)
+## Running Steps 1 & 6
 
-1. Install deps and set your Neo4j credentials (never commit them):
-
-   ```bash
-   pip install -r requirements.txt
-   export NEO4J_URI="neo4j+s://xxxx.databases.neo4j.io"
-   export NEO4J_USER="neo4j"
-   export NEO4J_PASSWORD="********"
-   ```
-
-2. Build the RDFS ontology with `rdflib` and load it into Neo4j with `rdflib-neo4j`:
+1. Run `cypher/01_lpg_create.cypher` in Neo4j Browser or `cypher-shell` to create the 160-node, 449-edge MCU Phases 1–6 LPG.
+2. Run `cypher/05_wikidata_enrichment.cypher` to apply Wikidata properties (`wikidata_id`, `box_office_usd`, `duration_minutes`, `imdb_id`, etc.) and `source: "wikidata"` relationships.
+3. To rebuild the Wikidata enrichment from the local cache or refresh live from Wikidata SPARQL:
 
    ```bash
-   python ontology/build_ontology.py      # writes ontology/mcu_ontology.ttl, then loads it
+   python wikidata/fetch_wikidata.py --offline   # deterministic replay from wikidata_cache.json
+   python wikidata/fetch_wikidata.py --refresh   # live SPARQL refresh
    ```
 
-3. In Neo4j Browser (or `cypher-shell`), run in order:
-   - `cypher/02_instance_of.cypher` — links every LPG node to its ontology class (`INSTANCE_OF`).
-   - `cypher/03_domain_range_check.cypher` — checks `rdfs:domain`/`rdfs:range` (returns no rows = no violations).
-   - `cypher/04_inference_rules.cypher` — materialises `COSTAR_OF` / `TEAMMATE_OF` (marked `inferred: true`).
-
-See `report/task2_notes.md` for the before/after answers and the domain/range result.
-
-## Running Task 3 (GraphRAG Chatbot)
-
-1. Open [`MCU_GraphRAG.ipynb`](MCU_GraphRAG.ipynb) in Google Colab. Use a Neo4j database with Tasks 1 and 2 already loaded.
-2. In Colab Secrets (the key icon), add `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`, and `OPENROUTER_API_KEY`. Enable notebook access for each secret. Credentials for reproducing the tests can be provided privately upon request.
-3. Run the setup and chatbot cells, then run the five test cells. To ask a new question, call `ask("Your question")` in a new cell.
-
-The chatbot uses the same OpenRouter model for Cypher generation and answer generation. Each test displays the question, Cypher, raw Neo4j result, and answer with explicit or inferred relationship provenance. The five tests cover relationship lookup, entity information, path finding, listing, and comparison.
+See [`docs/STEP1_STEP6_SUMMARY.md`](docs/STEP1_STEP6_SUMMARY.md) for the exact labels, properties, and relationships available to Steps 2–5.
 
 ## Disclaimer
 

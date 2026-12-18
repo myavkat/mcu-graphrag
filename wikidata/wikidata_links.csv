@@ -1,0 +1,146 @@
+Node Name,Label,Wikidata QID,Wikidata Label,Status,Ambiguity Note
+Avengers: Age of Ultron,Film,Q14171368,Avengers: Age of Ultron,linked,2015 film.
+Avengers: Doomsday,Film,Q113244839,Avengers: Doomsday,linked,2026 film; US release 2026-12-18 chosen via P291=Q30; world premiere 2026-12-14.
+Avengers: Endgame,Film,Q23781155,Avengers: Endgame,linked,2019 film.
+Avengers: Infinity War,Film,Q23780914,Avengers: Infinity War,linked,2018 film.
+Avengers: Secret Wars,Film,Q113244842,Avengers: Secret Wars,linked,Upcoming 2027 film; deprecated older P577 dates excluded.
+Black Panther,Film,Q23780734,Black Panther,linked,2018 film vs comics character Q998220.
+Black Panther: Wakanda Forever,Film,Q54860489,Black Panther: Wakanda Forever,linked,2022 film.
+Captain America: Brave New World,Film,Q112322116,Captain America: Brave New World,linked,2025 film.
+Captain America: Civil War,Film,Q18407657,Captain America: Civil War,linked,2016 film vs comics crossover storyline.
+Captain America: The First Avenger,Film,Q275120,Captain America: The First Avenger,linked,2011 film vs Captain America character.
+Captain America: The Winter Soldier,Film,Q1765358,Captain America: The Winter Soldier,linked,2014 film vs comic story arc.
+Deadpool & Wolverine,Film,Q102180106,Deadpool & Wolverine,linked,2024 film.
+Doctor Strange,Film,Q18406872,Doctor Strange,linked,2016 film vs comics character Q907767.
+Doctor Strange in the Multiverse of Madness,Film,Q64211112,Doctor Strange in the Multiverse of Madness,linked,2022 film; Wikidata P577 includes deprecated 2021 dates filtered out.
+Guardians of the Galaxy,Film,Q5887360,Guardians of the Galaxy,linked,2014 film vs comics team and 2021 video game.
+Iron Man,Film,Q192724,Iron Man,linked,Film vs comics character 'Iron Man' (Q180704): chose 2008 film.
+Iron Man 2,Film,Q205028,Iron Man 2,linked,2010 film vs character.
+Spider-Man: No Way Home,Film,Q68934496,Spider-Man: No Way Home,linked,2021 film; Wikidata P577 includes deprecated planned dates filtered out.
+The Avengers,Film,Q182218,The Avengers,linked,2012 film vs Avengers team Q106843272.
+The Fantastic Four: First Steps,Film,Q105105219,The Fantastic Four: First Steps,linked,2025 film vs 2005/2015 Fantastic Four films.
+The Incredible Hulk,Film,Q466611,The Incredible Hulk,linked,2008 film vs Hulk comics character.
+Thor,Film,Q217020,Thor,linked,2011 film vs Thor MCU character Q24046102 and Norse deity Q42952.
+Thunderbolts*,Film,Q112322474,Thunderbolts*,linked,2025 film; '*' title disambiguated from comics team Q2527918.
+Agatha All Along,Series,Q108837156,Agatha All Along,linked,2024 series; title exact 'Agatha All Along'.
+Daredevil: Born Again,Series,Q113244844,Daredevil: Born Again,linked,Overview series item; season items Q130751593/Q132852224 exist for dates.
+Loki,Series,Q64349029,Loki,linked,TV series vs MCU character Q24046118 and Norse god Q133147.
+VisionQuest,Series,Q126092795,VisionQuest,linked,2026 miniseries; redirect from 'Vision Quest (TV series)'.
+WandaVision,Series,Q65980217,WandaVision,linked,2021 miniseries.
+Wonder Man,Series,Q114779504,Wonder Man,linked,2026 series vs comics character Q1041907.
+Ben Grimm,Hero,Q133697772,Ben Grimm,linked,MCU Ben Grimm chosen over comics Thing Q910204 and 2005 film variant.
+Bruce Banner,Hero,Q24050117,Bruce Banner,linked,MCU Bruce Banner chosen over comics Hulk Q188760.
+Clint Barton,Hero,Q24026688,Clint Barton,linked,MCU Clint Barton chosen over comics Hawkeye Q19095.
+Johnny Storm,Hero,Q133697756,Johnny Storm,linked,MCU Johnny Storm chosen over comics Human Torch Q584585 and other film variants.
+Logan,Hero,Q97275436,Logan,linked,"Logan (film character, Hugh Jackman) chosen over comics Wolverine Q186422 and animal wolverine Q14334."
+Matt Murdock,Hero,Q110414906,Matt Murdock,linked,MCU Matt Murdock chosen over comics Daredevil Q327553 and 2003 film character Q110951932.
+Natasha Romanoff,Hero,Q23895063,Natasha Romanoff,linked,MCU Natasha Romanoff chosen over comics Black Widow Q369197.
+Nick Fury,Hero,Q23900377,Nick Fury,linked,MCU Nick Fury chosen over comics Nick Fury Q975100 and Ultimate Marvel version.
+Peter Parker,Hero,Q23991129,Peter Parker,linked,MCU Peter Parker chosen over comics Spider-Man Q79037 and Andrew Garfield/Tobey Maguire film variants.
+Peter Quill,Hero,Q24050065,Peter Quill,linked,MCU Peter Quill chosen over comics Star-Lord Q3496918.
+Phil Coulson,Hero,Q1369292,Phil Coulson,linked,MCU Phil Coulson (also in comics after MCU introduction).
+Reed Richards,Hero,Q125179103,Reed Richards,linked,MCU Reed Richards chosen over comics Mister Fantastic Q865017 and 2005 film character Q63761245.
+Sam Wilson,Hero,Q24022345,Sam Wilson,linked,MCU Sam Wilson chosen over journalist Q59683109 and comics Falcon Q672591.
+Shuri,Hero,Q29051978,Shuri,linked,MCU Shuri chosen over Japanese city/actress/singer named Shuri.
+Simon Williams,Hero,Q137425443,Simon Williams,linked,MCU Simon Williams chosen over comics Wonder Man Q1041907 and unrelated people.
+Stephen Strange,Hero,Q24034722,Stephen Strange,linked,MCU Stephen Strange chosen over comics Doctor Strange Q907767.
+Steve Rogers,Hero,Q24022098,Steve Rogers,linked,MCU Steve Rogers chosen over comics Captain America Q190679.
+Sue Storm,Hero,Q133697747,Sue Storm,linked,MCU Sue Storm chosen over comics Invisible Woman Q510450 and 2005 film character.
+T'Challa,Hero,Q24004885,T'Challa,linked,MCU T'Challa chosen over comics Black Panther Q998220.
+Thor,Hero,Q24046102,Thor,linked,"MCU Thor Q24046102 chosen over Norse deity Thor Q42952, comics Thor, shrimp genus Q3525794."
+Tony Stark,Hero,Q23894967,Tony Stark,linked,MCU Tony Stark Q23894967 chosen over Marvel Comics Iron Man Q180704 and porn director Q139850003.
+Wade Wilson,Hero,Q113485245,Wade Wilson,linked,"Wade Wilson (X-Men film series and MCU character) chosen over comics Deadpool Q1631090, NFL coach Q4108901, murderer Q130279750."
+Wanda Maximoff,Hero,Q24022542,Wanda Maximoff,linked,MCU Wanda Maximoff chosen over comics Scarlet Witch Q929285.
+Agatha Harkness,Villain,Q131448287,Agatha Harkness,linked,MCU Agatha Harkness chosen over comics Agatha Harkness Q2339646.
+Arnim Zola,Villain,Q26817985,Arnim Zola,linked,MCU Arnim Zola chosen over comics Arnim Zola Q2663969.
+Cassandra Nova,Villain,Q858901,Cassandra Nova,linked_proxy,"No standalone MCU item found; linked to comics Cassandra Nova Q858901 as closest entity (MCU portrayal by Emma Corrin), flagged as proxy."
+Doctor Doom,Villain,Q139685559,Doctor Doom,linked,MCU Doctor Doom Q139685559 chosen over comics Doctor Doom Q430178 (also 1994/2005/2015 film variants); MCU Doom is a Tony Stark variant per Doomsday.
+Erik Killmonger,Villain,Q26268850,Erik Killmonger,linked,MCU Erik Killmonger chosen over comics Killmonger Q5388669.
+Galactus,Villain,Q133857993,Galactus,linked,MCU Galactus chosen over comics Galactus Q1429836.
+Green Goblin,Villain,Q63728971,Norman Osborn,linked_proxy,"No separate MCU No Way Home item; chose Norman Osborn (2002-2007 Spider-Man film series character, Willem Dafoe) who returns in No Way Home; rejected comics Norman Osborn Q17090877 and Green Goblin alias Q735721."
+Helmut Zemo,Villain,Q24022457,Zemo,linked,MCU Zemo chosen over comics Helmut Zemo Q27986209 and Baron Zemo Q2620643.
+Ivan Vanko,Villain,Q23900364,Ivan Vanko,linked,MCU Ivan Vanko (2010 film) chosen over comics Whiplash Q1763886 / Crimson Dynamo.
+Laufey,Villain,Q24046153,Laufey,linked,"MCU Laufey (2011 film) chosen over Norse figure Q607641, singer Q61973202, comic character Q6497975."
+Loki,Villain,Q24046118,Loki,linked,"MCU Loki Q24046118 chosen over comics Loki Q1147326, Norse god Loki Q133147, TV series Q64349029."
+Namor,Villain,Q116025879,Namor,linked,MCU Namor chosen over comics Namor Q613067.
+Obadiah Stane,Villain,Q65935271,Obadiah Stane,linked,MCU Obadiah Stane (2008 film) chosen over comics variant.
+Red Skull,Villain,Q24200251,Johann Schmidt,linked,MCU Johann Schmidt/Red Skull chosen over comics Red Skull Q2034529 and painting.
+Sentry,Villain,Q142295108,Sentry,linked,"MCU Sentry/Bob Reynolds chosen over painting, short story, JPL program, comics Sentry Q491609."
+Thaddeus Ross,Villain,Q24027376,Thaddeus Ross,linked,MCU Thaddeus Ross chosen over comics Thunderbolt Ross Q1841525.
+Thanos,Villain,Q64825451,Thanos,linked,"MCU Thanos chosen over comics Thanos Q2276627, Squid Game character, genus, given name."
+Wilson Fisk,Villain,Q64099772,Wilson Fisk,linked,MCU Wilson Fisk chosen over comics Kingpin Q1753322 and 2003 film Fisk Q64099891.
+Alexei Shostakov,Ally,Q65935848,Alexei Shostakov,linked,MCU Alexei Shostakov chosen over comics Red Guardian Q111722753.
+America Chavez,Ally,Q123507539,America Chavez,linked,MCU America Chavez chosen over comics America Chavez Q39069648.
+Billy Maximoff,Ally,Q139847093,Wiccan,linked,Wikidata label 'Wiccan'; MCU Billy Maximoff/Wiccan item chosen over comics Wiccan Q2519989; alias 'Billy Maximoff' documented.
+Bucky Barnes,Ally,Q23991694,Bucky Barnes,linked,MCU Bucky Barnes chosen over comics Bucky Barnes Q28006858.
+Erik Selvig,Ally,Q4135325,Erik Selvig,linked,MCU Erik Selvig.
+Gamora,Ally,Q24050072,Gamora,linked,MCU Gamora chosen over comics Gamora Q2721152.
+Groot,Ally,Q24050083,Groot,linked,MCU Groot chosen over surname/places.
+Howard Stark,Ally,Q23900446,Howard Stark,linked,MCU Howard Stark chosen over comics Howard Stark Q773035 and football players.
+Jane Foster,Ally,Q24046106,Jane Foster,linked,MCU Jane Foster chosen over spy Jane Foster Q16008685.
+John Walker,Ally,Q66817198,John Walker,linked,MCU John Walker chosen over US politician Q450549 and other people.
+MJ,Ally,Q23894605,Michelle Jones,linked,MCU Michelle Jones ('MJ') chosen over comics Mary Jane Watson Q27810.
+Magneto,Ally,Q105424624,Magneto,linked,X-Men film series Magneto (Ian McKellen) chosen over comics Magneto Q840291 and Days of Future Past variant Q112110384.
+Mobius M. Mobius,Ally,Q142401445,Mobius M. Mobius,linked,MCU Mobius M. Mobius chosen over comics Mobius Q106706981.
+Monica Rambeau,Ally,Q66133435,Monica Rambeau,linked,MCU Monica Rambeau chosen over comics Monica Rambeau Q3320731.
+Nebula,Ally,Q24050097,Nebula,linked,"MCU Nebula chosen over comics Nebula Q2721134, astronomical nebula Q42372, insect genus Q6985278."
+Odin,Ally,Q24046126,Odin,linked,MCU Odin chosen over Norse deity Odin Q43610 and given name.
+Peggy Carter,Ally,Q24034679,Peggy Carter,linked,MCU Peggy Carter chosen over comics Peggy Carter Q3898777.
+Pepper Potts,Ally,Q23895000,Pepper Potts,linked,MCU Pepper Potts chosen over comics Pepper Potts Q936542.
+Professor X,Ally,Q105350971,Charles Xavier,linked,Charles Xavier (film character) chosen over comics Professor X Q838076 and Days of Future Past variant Q117322403.
+Rocket,Ally,Q24050088,Rocket,linked,MCU Rocket chosen over rocket propulsion Q41291.
+Sylvie,Ally,Q107723311,Sylvie,linked,MCU Sylvie (Loki variant) chosen over given name French singer etc.
+Wong,Ally,Q24045752,Wong,linked,MCU Wong chosen over surnames Wang/Wong.
+Yelena Belova,Ally,Q107506977,Yelena Belova,linked,MCU Yelena Belova chosen over comics Yelena Belova Q4009216 and biathlete.
+F.R.I.D.A.Y.,AIEntity,Q28173125,Friday,linked,"Wikidata item Q28173125 (label 'Friday', alias F.R.I.D.A.Y. (Marvel Cinematic Universe)) covers the Marvel AI; P1441 includes Age of Ultron, Civil War, VisionQuest."
+J.A.R.V.I.S.,AIEntity,Q23750365,J.A.R.V.I.S.,linked,MCU J.A.R.V.I.S. Q23750365 chosen over comics AI Q65089566 (both enwiki 'J.A.R.V.I.S.').
+Miss Minutes,AIEntity,Q130315348,Miss Minutes,linked,MCU Miss Minutes chosen over unrelated Laurie Bartram Q2570201.
+Ultron,AIEntity,Q27101591,Ultron,linked,MCU Ultron (2015 film) chosen over comics Ultron Q2474195 and sportswear brand.
+Vision,AIEntity,Q24022584,Vision,linked,"MCU Vision chosen over comics Vision, visual perception Q162668, companies, albums."
+White Vision,AIEntity,Q24022584,Vision,linked_shared_qid,No distinct Wikidata item: enwiki 'White Vision (Marvel Cinematic Universe)' redirects to Vision (Marvel Cinematic Universe) Q24022584; shares QID with Vision; WandaVision distinguishes reassembled White Vision.
+Aaron Moorhead,Director,Q17285309,Aaron Moorhead,linked,Cinematographer/director.
+Anthony Russo,Director,Q18018415,Anthony Russo,linked,Director vs politician/athletes with same name.
+Destin Daniel Cretton,Director,Q15972939,Destin Daniel Cretton,linked,Film director.
+Jac Schaeffer,Director,Q6110444,Jac Schaeffer,linked,Filmmaker.
+Jake Schreier,Director,Q6124973,Jake Schreier,linked,Film director.
+James Gunn,Director,Q717015,James Gunn,linked,Filmmaker vs sci-fi author Q715505.
+Joe Johnston,Director,Q352948,Joe Johnston,linked,Film director vs rugby player.
+Joe Russo,Director,Q20675767,Joe Russo,linked,Director vs baseball player/musician; Russo brothers duo item Q2853003 not used for individual nodes.
+Jon Favreau,Director,Q295964,Jon Favreau,linked,Filmmaker vs pundit Q581607.
+Jon Watts,Director,Q18519749,Jon Watts,linked,Film director.
+Joss Whedon,Director,Q298025,Joss Whedon,linked,Director.
+Julius Onah,Director,Q6309998,Julius Onah,linked,Film director.
+Justin Benson,Director,Q17308798,Justin Benson,linked,Director vs cricketer; directing duo item Q123385140 not used.
+Kate Herron,Director,Q106975347,Kate Herron,linked,Director/writer.
+Kenneth Branagh,Director,Q55294,Kenneth Branagh,linked,Actor/filmmaker.
+Louis Leterrier,Director,Q525332,Louis Leterrier,linked,French film director.
+Matt Shakman,Director,Q6789317,Matt Shakman,linked,Director/actor.
+Ryan Coogler,Director,Q7383978,Ryan Coogler,linked,Filmmaker.
+Sam Raimi,Director,Q275402,Sam Raimi,linked,Filmmaker.
+Scott Derrickson,Director,Q558806,Scott Derrickson,linked,Filmmaker.
+Shawn Levy,Director,Q323076,Shawn Levy,linked,Filmmaker vs researcher.
+Terry Matalas,Director,Q64853354,Terry Matalas,linked,Screenwriter/director.
+Avengers,Organization,Q106843272,Avengers,linked,"MCU Avengers team chosen over comics team Q322646, 2020 video game, comic series."
+Chitauri,Organization,Q3675212,Chitauri,linked_proxy,Linked to Chitauri species Q3675212 (comics) as proxy; rejected Chitauri Invasion event Q114872180.
+Fantastic Four,Organization,,,unlinked,No clean standalone team item found in Wikidata search; linked film uses Q105105219; left unlinked rather than linking to a film/comic-series item.
+Guardians of the Galaxy,Organization,Q113576166,Guardians of the Galaxy,linked,"MCU Guardians of the Galaxy team chosen over comics teams Q2545790/Q6653327, 2014 film, video game."
+Howling Commandos,Organization,Q3141630,Howling Commandos,linked_proxy,Linked to Howling Commandos Q3141630; rejected 2015 comic series Q28408064.
+Hydra,Organization,Q3052324,Hydra,linked_proxy,"Linked to Marvel Hydra organization Q3052324; rejected constellation Q10578, genus Q192290, mythology Q170379."
+Masters of the Mystic Arts,Organization,,,unlinked,No dedicated Wikidata item found (only listed within Q106617219 list article); left unlinked rather than guessing.
+S.H.I.E.L.D.,Organization,Q911971,S.H.I.E.L.D.,linked_proxy,No standalone MCU item found; linked to comics S.H.I.E.L.D. organization Q911971 as concept proxy; MCU incarnation documented.
+Stark Industries,Organization,Q2601147,Stark Industries,linked_proxy,No standalone MCU company item; linked to comics Stark Industries Q2601147 as concept proxy.
+Ten Rings,Organization,Q112135896,Ten Rings,linked_proxy,Linked to comics Ten Rings organization Q112135896; disambiguated from Mandarin's rings Q112136099 and Ten Rings disambiguation Q112338599.
+Thunderbolts,Organization,Q2527918,Thunderbolts,linked_proxy,Linked to comics Thunderbolts team Q2527918 as proxy (no separate MCU team item); rejected 2025 film Q112322474.
+Time Variance Authority,Organization,Q7805186,Time Variance Authority,linked_proxy,MCU-specific item Q141163284 exists but has ZERO claims (empty stub); linked to comics Time Variance Authority Q7805186 as enriched proxy; P1441 includes Loki series Q64349029.
+X-Men,Organization,Q128452,X-Men,linked_proxy,Linked to X-Men comics team Q128452 as team-class proxy; rejected film series Q2006869 and disambiguation.
+Eye of Agamotto,InfinityStone,Q110825083,Eye of Agamotto,linked,MCU Eye of Agamotto feature Q110825083 chosen over comics item Q5422664.
+Loki's Scepter,InfinityStone,,,unlinked,No dedicated Wikidata item for Loki's Scepter (part of Infinity Stones list Q106939354); left unlinked rather than guessing.
+Power Stone,InfinityStone,,,unlinked,No dedicated Wikidata item for the Power Stone (part of Infinity Stones group Q106939354); left unlinked.
+Soul Stone,InfinityStone,,,unlinked,No dedicated Wikidata item for the Soul Stone (part of Infinity Stones group Q106939354); left unlinked.
+Tesseract,InfinityStone,Q110818826,Tesseract,linked,MCU Tesseract chosen over OCR engine Q945242 and geometry tesseract Q12142; disambiguated from MCU Infinity Stones group Q106939354.
+Infinity Gauntlet,Weapon,,,unlinked,No dedicated MCU item found; comics Infinity Gems Q4405595 and comic series Q2762009 are different concepts; left unlinked.
+Mjolnir,Weapon,Q115826004,Mjolnir and Stormbreaker,linked_shared_qid,Wikidata has combined MCU item 'Mjolnir and Stormbreaker' Q115826004 (enwiki 'Mjolnir and Stormbreaker'); shared with Stormbreaker; rejected Norse Mjölnir Q193813 and comics hammer Q1401384.
+Nano Gauntlet,Weapon,,,unlinked,No dedicated Wikidata item found; left unlinked.
+Stormbreaker,Weapon,Q115826004,Mjolnir and Stormbreaker,linked_shared_qid,Shared MCU combined item 'Mjolnir and Stormbreaker' Q115826004 with Mjolnir; rejected novel/film Stormbreaker Q2027418/Q169996.
+Vibranium Shield,Weapon,Q690141,Captain America's shield,linked,"Captain America's shield (comics/MCU concept), chosen over generic shield items."
+Arc Reactor,Relic,Q111382468,Arc reactor,linked,Arc reactor (Marvel) chosen over disambiguation Q4785037 and scientific papers.
