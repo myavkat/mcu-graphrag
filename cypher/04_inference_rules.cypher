@@ -1,34 +1,58 @@
 // ===========================================================================
-// INF 528 – Assignment #4 – Task 2
-// Step 4: Cypher inference rules (every created edge is marked inferred: true)
+// INF 528 – Final Project – Task 2
+// Step 4: Chained Cypher inference rules (every created edge is inferred: true)
 // ---------------------------------------------------------------------------
-// Rule A  (same film)  : (x)-[:APPEARED_IN]->(f)<-[:APPEARED_IN]-(y)  =>  x COSTAR_OF y
-// Rule B  (same team)  : (x)-[:MEMBER_OF]->(o)<-[:MEMBER_OF]-(y)      =>  x TEAMMATE_OF y
+// The final project requires 2–3 CHAINED rules that together produce >= 15 new
+// inferred relationships. "Chained" means a later rule consumes the edges that
+// an earlier rule materialised, and it combines a rule-based inference with a
+// transitive one (as suggested in the brief).
 //
-// Both rules produce far more than the required 3 new relationships.
-// COSTAR_OF / TEAMMATE_OF are declared in the ontology (domain=range=Character),
-// so they also pass the domain/range check in 03_domain_range_check.cypher.
+//   Rule 1  (rule-based) : (x)-[:MEMBER_OF]->(o)<-[:MEMBER_OF]-(y)  => x TEAMMATE_OF y
+//   Rule 2  (rule-based) : (x)-[:APPEARED_IN]->(w)<-[:APPEARED_IN]-(y) => x COSTAR_OF y
+//   Rule 3  (TRANSITIVE, chained on Rule 1):
+//           (x)-[:TEAMMATE_OF]-(z)-[:TEAMMATE_OF]-(y), no direct link => x ALLY_OF y
+//
+// TEAMMATE_OF / COSTAR_OF / ALLY_OF are declared in the ontology
+// (domain = range = Character), so every inferred edge also passes the
+// domain/range check in 03_domain_range_check.cypher.
 // The `a.name < b.name` guard stores each conceptually-symmetric pair once.
 // ===========================================================================
 
-// --- Rule A: COSTAR_OF -------------------------------------------------------
-MATCH (a)-[:APPEARED_IN]->(f:Film)<-[:APPEARED_IN]-(b)
-WHERE a.name < b.name
-WITH a, b, collect(DISTINCT f.name) AS films
-MERGE (a)-[c:COSTAR_OF]->(b)
-SET c.inferred   = true,
-    c.rule       = 'same_film',
-    c.films      = films,
-    c.film_count = size(films);
-
-// --- Rule B: TEAMMATE_OF -----------------------------------------------------
+// --- Rule 1 (rule-based): TEAMMATE_OF — characters in the same organization --
 MATCH (a)-[:MEMBER_OF]->(o:Organization)<-[:MEMBER_OF]-(b)
 WHERE a.name < b.name
 WITH a, b, collect(DISTINCT o.name) AS teams
 MERGE (a)-[t:TEAMMATE_OF]->(b)
 SET t.inferred = true,
-    t.rule     = 'same_team',
+    t.rule     = 'same_org',
     t.teams    = teams;
+
+// --- Rule 2 (rule-based): COSTAR_OF — characters appearing in the same work ---
+// Film/Series are the leaf labels on the data nodes; `Work` exists only as an
+// abstract ontology class, so we match the concrete labels here.
+MATCH (a)-[:APPEARED_IN]->(w)<-[:APPEARED_IN]-(b)
+WHERE (w:Film OR w:Series) AND a.name < b.name
+WITH a, b, collect(DISTINCT w.name) AS works
+MERGE (a)-[c:COSTAR_OF]->(b)
+SET c.inferred   = true,
+    c.rule       = 'same_work',
+    c.works      = works,
+    c.work_count = size(works);
+
+// --- Rule 3 (TRANSITIVE, chained on Rule 1): ALLY_OF -------------------------
+// Friend-of-a-friend: two characters that are not direct teammates but share a
+// common teammate (typically a person bridging two organizations) become allies.
+// This rule reads the TEAMMATE_OF edges Rule 1 created, so it only produces new
+// edges once Rule 1 has run — a genuine chained inference.
+MATCH (a)-[:TEAMMATE_OF]-(z)-[:TEAMMATE_OF]-(b)
+WHERE a.name < b.name
+  AND NOT (a)-[:TEAMMATE_OF]-(b)
+  AND NOT (a)-[:ALLY_OF]-(b)
+WITH a, b, collect(DISTINCT z.name) AS via
+MERGE (a)-[al:ALLY_OF]->(b)
+SET al.inferred = true,
+    al.rule     = 'transitive_teammate',
+    al.via      = via;
 
 // --- How many relationships did the inference create? ------------------------
 MATCH ()-[r]->()
@@ -40,3 +64,8 @@ ORDER BY inferred_relationship;
 // MATCH (t {name:"Tony Stark"})-[r:TEAMMATE_OF]-(mate)
 // RETURN mate.name AS teammate, r.teams AS shared_teams, r.inferred AS inferred
 // ORDER BY teammate;
+
+// --- Example: a transitive ally reachable only through the chained rule -------
+// MATCH (t {name:"Tony Stark"})-[r:ALLY_OF]-(ally)
+// RETURN ally.name AS ally, r.via AS common_teammates, r.rule AS rule
+// ORDER BY ally;

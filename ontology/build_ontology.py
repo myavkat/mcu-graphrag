@@ -1,6 +1,6 @@
 """
-INF 528 – Assignment #4 – Task 2 (Ontology & Inference Layer)
-MCU Phase 1
+INF 528 – Final Project – Task 2 (Ontology & Inference Layer)
+MCU Phases 1–6 (scaled up from the Assignment #4 Phase-1 ontology)
 
 This script does two things:
 
@@ -34,34 +34,71 @@ MCU = Namespace("http://mcu.example.org/ontology#")
 TTL_PATH = Path(__file__).with_name("mcu_ontology.ttl")
 
 # --- (label, superclass-or-None) ------------------------------------------
+# Scaled to the Phases 1–6 graph: 17 classes in 3 hierarchy branches, 2 levels
+# deep. The abstract super-classes (Character, Work, Artifact) have no direct
+# instances; every Neo4j node label is a leaf class, so the subClassOf chain is
+# what lets a single domain/range rule cover all of the leaf subtypes.
 CLASSES = [
-    ("Character", None),
-    ("Hero", "Character"),
-    ("Ally", "Character"),
-    ("Villain", "Character"),
-    ("Director", None),
-    ("Film", None),
-    ("Organization", None),
-    ("Artifact", None),
+    # Character branch
+    ("Character",     None),
+    ("Hero",          "Character"),
+    ("Ally",          "Character"),
+    ("Villain",       "Character"),
+    ("AIEntity",      "Character"),
+    # Work branch (films + series share one super-class)
+    ("Work",          None),
+    ("Film",          "Work"),
+    ("Series",        "Work"),
+    # Artifact branch
+    ("Artifact",      None),
+    ("Weapon",        "Artifact"),
+    ("InfinityStone", "Artifact"),
+    ("Relic",         "Artifact"),
+    # standalone classes (no sub-types in the data)
+    ("Director",      None),
+    ("Organization",  None),
+    ("Phase",         None),
+    ("Location",      None),
+    ("Universe",      None),
 ]
 
 # --- (relationship type, domain class, range class) -----------------------
+# Domains/ranges are stated against the most general class that still holds for
+# every edge of that type in the graph (verified against the live data), e.g.
+# APPEARED_IN goes Character -> Work because heroes, allies, villains and AI
+# entities all appear in both films and series.
 PROPERTIES = [
-    ("DIRECTED",    "Director",  "Film"),
-    ("APPEARED_IN", "Character", "Film"),
-    ("MEMBER_OF",   "Character", "Organization"),
-    ("PARENT_OF",   "Character", "Character"),
-    ("BROTHER_OF",  "Character", "Character"),
-    ("FOUGHT",      "Character", "Character"),
-    ("KILLED",      "Character", "Character"),
-    ("ALLIED_WITH", "Character", "Organization"),
-    ("CREATED",     "Character", "Artifact"),
-    ("WIELDS",      "Character", "Artifact"),
-    ("STOLE",       "Character", "Artifact"),
-    ("FEATURED_IN", "Artifact",  "Film"),
-    # relationships materialised by the Task 2 inference rule
-    ("COSTAR_OF",   "Character", "Character"),
-    ("TEAMMATE_OF", "Character", "Character"),
+    # --- explicit (hand-built) relationships --------------------------------
+    ("DIRECTED",        "Director",  "Work"),
+    ("APPEARED_IN",     "Character", "Work"),
+    ("MEMBER_OF",       "Character", "Organization"),
+    ("ALLIED_WITH",     "Character", "Organization"),
+    ("FOUGHT",          "Character", "Character"),
+    ("KILLED",          "Character", "Character"),
+    ("PARENT_OF",       "Character", "Character"),
+    ("BROTHER_OF",      "Character", "Character"),
+    ("MENTORED",        "Character", "Character"),
+    ("VARIANT_OF",      "Character", "Character"),
+    ("REBUILT_FROM",    "Character", "Character"),
+    ("FROM_UNIVERSE",   "Character", "Universe"),
+    ("ORIGINATES_FROM", "Character", "Location"),
+    ("CREATED",         "Character", "Artifact"),
+    ("WIELDS",          "Character", "Artifact"),
+    ("STOLE",           "Character", "Artifact"),
+    ("FEATURED_IN",     "Artifact",  "Work"),
+    ("PART_OF_PHASE",   "Work",      "Phase"),
+    ("SET_IN_UNIVERSE", "Work",      "Universe"),
+    ("SET_IN",          "Work",      "Location"),
+    # --- relationships materialised by the Task 2 inference rules -----------
+    ("COSTAR_OF",       "Character", "Character"),
+    ("TEAMMATE_OF",     "Character", "Character"),
+    ("ALLY_OF",         "Character", "Character"),
+    # --- externally-sourced (Wikidata, Task 6) relationships ---------------
+    # declared here so the domain/range check in 03 covers 100% of the graph's
+    # edges, including the source:"wikidata" layer.
+    ("PRESENT_IN_WORK", "Character", "Work"),
+    ("DISTRIBUTED_BY",  "Work",      "Organization"),
+    ("PRODUCED_BY",     "Work",      "Organization"),
 ]
 
 

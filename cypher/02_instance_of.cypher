@@ -1,9 +1,9 @@
 // ===========================================================================
-// INF 528 – Assignment #4 – Task 2
+// INF 528 – Final Project – Task 2
 // Step 2: Connect every LPG node to its ontology Class node (INSTANCE_OF)
 // ---------------------------------------------------------------------------
 // Prerequisites:
-//   * cypher/01_lpg_create.cypher has been run (the 45-node LPG).
+//   * cypher/01_lpg_create.cypher has been run (the Phases 1-6 LPG, 181 nodes).
 //   * ontology/build_ontology.py has loaded mcu_ontology.ttl via rdflib-neo4j.
 //     With HANDLE_VOCAB_URI_STRATEGY.IGNORE the ontology is stored as:
 //       - class nodes    (:Resource:Class {uri})     e.g. .../ontology#Hero

@@ -1,4 +1,6 @@
-# INF 528 – Assignment #4 – Task 2 (Ontology & Inference Layer)
+# INF 528 – Final Project – Task 2 (Ontology & Inference) + Task 5 (Performance)
 rdflib>=7.0
 rdflib-neo4j>=1.1
 neo4j>=5.14
+python-dotenv>=1.0
+tiktoken>=0.7   # Task 5 schema-pruning token measurement

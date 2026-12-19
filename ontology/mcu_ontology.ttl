@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
+mcu:AIEntity a rdfs:Class ;
+    rdfs:label "AIEntity" ;
+    rdfs:subClassOf mcu:Character .
+
 mcu:Ally a rdfs:Class ;
     rdfs:label "Ally" ;
     rdfs:subClassOf mcu:Character .
@@ -16,28 +20,62 @@ mcu:Director a rdfs:Class ;
     rdfs:label "Director" .
 
 mcu:Film a rdfs:Class ;
-    rdfs:label "Film" .
+    rdfs:label "Film" ;
+    rdfs:subClassOf mcu:Work .
 
 mcu:Hero a rdfs:Class ;
     rdfs:label "Hero" ;
     rdfs:subClassOf mcu:Character .
 
+mcu:InfinityStone a rdfs:Class ;
+    rdfs:label "InfinityStone" ;
+    rdfs:subClassOf mcu:Artifact .
+
+mcu:Location a rdfs:Class ;
+    rdfs:label "Location" .
+
 mcu:Organization a rdfs:Class ;
     rdfs:label "Organization" .
+
+mcu:Phase a rdfs:Class ;
+    rdfs:label "Phase" .
+
+mcu:Relic a rdfs:Class ;
+    rdfs:label "Relic" ;
+    rdfs:subClassOf mcu:Artifact .
+
+mcu:Series a rdfs:Class ;
+    rdfs:label "Series" ;
+    rdfs:subClassOf mcu:Work .
+
+mcu:Universe a rdfs:Class ;
+    rdfs:label "Universe" .
 
 mcu:Villain a rdfs:Class ;
     rdfs:label "Villain" ;
     rdfs:subClassOf mcu:Character .
+
+mcu:Weapon a rdfs:Class ;
+    rdfs:label "Weapon" ;
+    rdfs:subClassOf mcu:Artifact .
+
+mcu:Work a rdfs:Class ;
+    rdfs:label "Work" .
 
 mcu:ALLIED_WITH a rdf:Property ;
     rdfs:label "ALLIED_WITH" ;
     rdfs:domain mcu:Character ;
     rdfs:range mcu:Organization .
 
+mcu:ALLY_OF a rdf:Property ;
+    rdfs:label "ALLY_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
 mcu:APPEARED_IN a rdf:Property ;
     rdfs:label "APPEARED_IN" ;
     rdfs:domain mcu:Character ;
-    rdfs:range mcu:Film .
+    rdfs:range mcu:Work .
 
 mcu:BROTHER_OF a rdf:Property ;
     rdfs:label "BROTHER_OF" ;
@@ -57,17 +95,27 @@ mcu:CREATED a rdf:Property ;
 mcu:DIRECTED a rdf:Property ;
     rdfs:label "DIRECTED" ;
     rdfs:domain mcu:Director ;
-    rdfs:range mcu:Film .
+    rdfs:range mcu:Work .
+
+mcu:DISTRIBUTED_BY a rdf:Property ;
+    rdfs:label "DISTRIBUTED_BY" ;
+    rdfs:domain mcu:Work ;
+    rdfs:range mcu:Organization .
 
 mcu:FEATURED_IN a rdf:Property ;
     rdfs:label "FEATURED_IN" ;
     rdfs:domain mcu:Artifact ;
-    rdfs:range mcu:Film .
+    rdfs:range mcu:Work .
 
 mcu:FOUGHT a rdf:Property ;
     rdfs:label "FOUGHT" ;
     rdfs:domain mcu:Character ;
     rdfs:range mcu:Character .
+
+mcu:FROM_UNIVERSE a rdf:Property ;
+    rdfs:label "FROM_UNIVERSE" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Universe .
 
 mcu:KILLED a rdf:Property ;
     rdfs:label "KILLED" ;
@@ -79,10 +127,50 @@ mcu:MEMBER_OF a rdf:Property ;
     rdfs:domain mcu:Character ;
     rdfs:range mcu:Organization .
 
+mcu:MENTORED a rdf:Property ;
+    rdfs:label "MENTORED" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:ORIGINATES_FROM a rdf:Property ;
+    rdfs:label "ORIGINATES_FROM" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Location .
+
 mcu:PARENT_OF a rdf:Property ;
     rdfs:label "PARENT_OF" ;
     rdfs:domain mcu:Character ;
     rdfs:range mcu:Character .
+
+mcu:PART_OF_PHASE a rdf:Property ;
+    rdfs:label "PART_OF_PHASE" ;
+    rdfs:domain mcu:Work ;
+    rdfs:range mcu:Phase .
+
+mcu:PRESENT_IN_WORK a rdf:Property ;
+    rdfs:label "PRESENT_IN_WORK" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Work .
+
+mcu:PRODUCED_BY a rdf:Property ;
+    rdfs:label "PRODUCED_BY" ;
+    rdfs:domain mcu:Work ;
+    rdfs:range mcu:Organization .
+
+mcu:REBUILT_FROM a rdf:Property ;
+    rdfs:label "REBUILT_FROM" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:SET_IN a rdf:Property ;
+    rdfs:label "SET_IN" ;
+    rdfs:domain mcu:Work ;
+    rdfs:range mcu:Location .
+
+mcu:SET_IN_UNIVERSE a rdf:Property ;
+    rdfs:label "SET_IN_UNIVERSE" ;
+    rdfs:domain mcu:Work ;
+    rdfs:range mcu:Universe .
 
 mcu:STOLE a rdf:Property ;
     rdfs:label "STOLE" ;
@@ -91,6 +179,11 @@ mcu:STOLE a rdf:Property ;
 
 mcu:TEAMMATE_OF a rdf:Property ;
     rdfs:label "TEAMMATE_OF" ;
+    rdfs:domain mcu:Character ;
+    rdfs:range mcu:Character .
+
+mcu:VARIANT_OF a rdf:Property ;
+    rdfs:label "VARIANT_OF" ;
     rdfs:domain mcu:Character ;
     rdfs:range mcu:Character .
 

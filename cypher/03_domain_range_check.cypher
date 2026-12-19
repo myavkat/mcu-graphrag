@@ -1,5 +1,5 @@
 // ===========================================================================
-// INF 528 – Assignment #4 – Task 2
+// INF 528 – Final Project – Task 2
 // Step 3: Domain / Range consistency check
 // ---------------------------------------------------------------------------
 // For every explicit LPG relationship we check that:
