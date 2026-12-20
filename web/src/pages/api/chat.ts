@@ -26,7 +26,7 @@ import {
   type RateLimitResult,
 } from '../../lib/rateLimit';
 
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 2;
 /** 32 KB: 20 history messages x 1500 chars plus the question and JSON framing. */
 const MAX_BODY_BYTES = 32768;
 const MAX_QUESTION_CHARS = 500;

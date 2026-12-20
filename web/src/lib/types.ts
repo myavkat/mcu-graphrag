@@ -1,21 +1,6 @@
-export type EntityLabel =
-  | 'Hero'
-  | 'Ally'
-  | 'Villain'
-  | 'Organization'
-  | 'Artifact'
-  | 'Film'
-  | 'Director';
+export type EntityLabel = "Hero" | "Ally" | "Villain" | "AIEntity" | "Film" | "Series" | "Director" | "Organization" | "Weapon" | "InfinityStone" | "Relic" | "Location" | "Universe" | "Phase" | "Artifact";
 
-export const DOMAIN_LABELS: EntityLabel[] = [
-  'Hero',
-  'Ally',
-  'Villain',
-  'Organization',
-  'Artifact',
-  'Film',
-  'Director',
-];
+export const DOMAIN_LABELS: EntityLabel[] = ["Hero", "Ally", "Villain", "AIEntity", "Film", "Series", "Director", "Organization", "Weapon", "InfinityStone", "Relic", "Location", "Universe", "Phase", "Artifact"];
 
 export const DEADPOOL_LABELS: EntityLabel[] = ['Film', 'Director'];
 

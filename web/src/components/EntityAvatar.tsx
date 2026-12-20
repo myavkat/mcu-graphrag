@@ -59,12 +59,17 @@ export const EntityAvatar: React.FC<EntityAvatarProps> = ({
         return <Users className={`${iconSize} opacity-45`} />;
       case 'Organization':
         return <Building2 className={`${iconSize} opacity-45`} />;
+      case 'Weapon':
+      case 'InfinityStone':
+      case 'Relic':
       case 'Artifact':
         return <Sparkles className={`${iconSize} opacity-45`} />;
       case 'Film':
         return <Film className={`${iconSize} opacity-50`} />;
       case 'Director':
         return <Clapperboard className={`${iconSize} opacity-50`} />;
+      default:
+        return <Building2 className={`${iconSize} opacity-45`} />;
     }
   };
 

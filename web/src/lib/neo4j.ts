@@ -1,3 +1,4 @@
+import CHATBOT_CONFIG from '../../../shared/chatbot_config.json';
 import neo4j, { type Driver, type Record as Neo4jRecord } from 'neo4j-driver';
 import dotenv from 'dotenv';
 import path from 'node:path';
@@ -133,7 +134,7 @@ export async function getEntityCatalog(): Promise<CatalogEntry[]> {
     const res = await session.run(
       `MATCH (n)
        WHERE n.name IS NOT NULL AND any(label IN labels(n) WHERE label IN
-         ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+         ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN n.name AS name, labels(n) AS labels, coalesce(n.alias, n.real_name) AS alias
        ORDER BY name`,
       {},
@@ -474,7 +475,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
     const nodesRes = await session.run(
       `MATCH (n)
        WHERE n.name IN $names AND any(l IN labels(n) WHERE l IN
-         ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+         ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN labels(n) AS labels, properties(n) AS props`,
       { names: entityNames },
       { timeout: 15000 }
@@ -497,8 +498,8 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
         `MATCH (a)-[r]-(b)
          WHERE a.name IN $names
            AND type(r) <> 'INSTANCE_OF'
-           AND any(l IN labels(a) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
-           AND any(l IN labels(b) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+           AND any(l IN labels(a) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
+           AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
          RETURN labels(startNode(r)) AS sLabels, properties(startNode(r)) AS sProps,
                 labels(endNode(r)) AS eLabels, properties(endNode(r)) AS eProps,
                 type(r) AS rType, properties(r) AS rProps
@@ -537,8 +538,8 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
         `MATCH (a)-[r]->(b)
          WHERE a.name IN $names AND b.name IN $names
            AND type(r) <> 'INSTANCE_OF'
-           AND any(l IN labels(a) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
-           AND any(l IN labels(b) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+           AND any(l IN labels(a) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
+           AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
          RETURN labels(a) AS sLabels, properties(a) AS sProps,
                 labels(b) AS eLabels, properties(b) AS eProps,
                 type(r) AS rType, properties(r) AS rProps`,
@@ -594,7 +595,7 @@ export async function fetchNodeDossierFromNeo4j(
   try {
     const labelFilter = expectedLabel
       ? `AND $expectedLabel IN labels(n)`
-      : `AND any(l IN labels(n) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])`;
+      : `AND any(l IN labels(n) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})`;
 
     const nodeRes = await session.run(
       `MATCH (n {name: $name})
@@ -617,7 +618,7 @@ export async function fetchNodeDossierFromNeo4j(
       `MATCH (n {name: $name})-[r]-(other)
        WHERE $primaryLabel IN labels(n)
          AND type(r) <> 'INSTANCE_OF'
-         AND any(l IN labels(other) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+         AND any(l IN labels(other) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN
          CASE WHEN startNode(r) = n THEN 'outgoing' ELSE 'incoming' END AS dir,
          type(r) AS rType,
@@ -677,7 +678,7 @@ export async function fetchFullGraphFromNeo4j(): Promise<GraphData> {
     const nodesRes = await session.run(
       `MATCH (n)
        WHERE n.name IS NOT NULL AND any(l IN labels(n) WHERE l IN
-         ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+         ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN labels(n) AS labels, properties(n) AS props`,
       {},
       { timeout: 15000 }
@@ -694,8 +695,8 @@ export async function fetchFullGraphFromNeo4j(): Promise<GraphData> {
     const edgesRes = await session.run(
       `MATCH (a)-[r]->(b)
        WHERE type(r) <> 'INSTANCE_OF'
-         AND any(l IN labels(a) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
-         AND any(l IN labels(b) WHERE l IN ['Hero', 'Ally', 'Villain', 'Film', 'Director', 'Organization', 'Artifact'])
+         AND any(l IN labels(a) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
+         AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN labels(a) AS sLabels, properties(a) AS sProps,
               labels(b) AS eLabels, properties(b) AS eProps,
               type(r) AS rType, properties(r) AS rProps`,

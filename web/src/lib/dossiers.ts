@@ -363,6 +363,14 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
     Artifact: 'CATALOGED // 0-8-4',
     Film: 'CORRUPTED',
     Director: 'CORRUPTED',
+    AIEntity: 'CATALOGED // ARCHIVE',
+    Series: 'CATALOGED // ARCHIVE',
+    Weapon: 'CATALOGED // ARCHIVE',
+    InfinityStone: 'CATALOGED // ARCHIVE',
+    Relic: 'CATALOGED // ARCHIVE',
+    Location: 'CATALOGED // ARCHIVE',
+    Universe: 'CATALOGED // ARCHIVE',
+    Phase: 'CATALOGED // ARCHIVE',
   };
 
   return {
