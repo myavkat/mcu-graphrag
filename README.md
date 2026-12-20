@@ -1,34 +1,116 @@
-# mcu-graphrag
+# MCU GraphRAG final project
 
-INF 528 – Final Project: Scaling the Knowledge Graph (`LPG + Ontology + Inference + Wikidata = KG`) and GraphRAG (Text2Cypher) System on **Marvel Cinematic Universe (MCU) – Phases 1–6**.
-
-> The original Assignment #4 (Phase 1) snapshot is preserved at git tag `assignment-4`.
+INF 528 final project on a curated MCU Phases 1-6 knowledge graph.
 
 ## Structure
 
-- `data/` — Verified Wikipedia/Wikidata source register (`data/sources.md`) and Phase 1 archive (`data/sources/`)
-- `cypher/` — Neo4j Cypher scripts (`01_lpg_create.cypher` for Step 1 LPG; `05_wikidata_enrichment.cypher` for Step 6 Wikidata enrichment; Steps 2–5 scripts to be added by teammates)
-- `wikidata/` — Reproducible Wikidata SPARQL enrichment pipeline (`fetch_wikidata.py`), entity-linking table (`wikidata_links.csv`), cached SPARQL output (`wikidata_cache.json`), and ambiguity report with Wikidata-only chatbot queries (`ambiguity_report.md`)
-- `docs/STEP1_STEP6_SUMMARY.md` — Factual schema reference for Step 1 and Step 6 (labels, properties, relationships, provenance)
-- `ontology/`, `MCU_GraphRAG.ipynb`, `report/`, `slides/`, `web/` — Carried over from Assignment #4 for teammates to extend in Steps 2–5
+| Path | Purpose |
+| --- | --- |
+| `MCU_GraphRAG_final.ipynb` | Main Colab notebook with saved question outputs and evaluation. |
+| `cypher/` | Graph creation, ontology links, validation, inference, enrichment and indexes. |
+| `data/` | Source register and source material. |
+| `ontology/` | RDFS ontology and loading tools. |
+| `wikidata/` | Entity links, cached data and enrichment code. |
+| `shared/chatbot_config.json` | Schema, prompts and model defaults shared with the web application. |
+| `chatbot/colab_simple.py` | Text copy of the main notebook setup, chatbot and grading code. |
+| `evaluation/cases.json` | Fifteen natural questions and reference queries. |
+| `evaluation/gold.json` | Gold answers and expected graph results. |
+| `evaluation/neo4j_verification.json` | Recorded read-only graph verification. |
+| `evaluation/results/initial/` | Initial partial responses retained for error analysis. |
+| `evaluation/results/final/` | Final responses and reviewed evaluation CSV. |
+| `performance/` | Indexing and schema-pruning measurement scripts. |
+| `report/` | Existing Task 2 and Task 5 notes. The final report is not written yet. |
+| `web/` | Optional web application and deployment files. |
+| `docs/COLAB_QUICKSTART_TR.md` | Step-by-step Colab instructions. |
 
-## Graph Overview (Steps 1 & 6)
+The graph contains 160 explicit nodes and 449 explicit relationships before enrichment. Wikidata adds 21 nodes and 319 relationships. Ontology and inference were verified separately. See `docs/STEP1_STEP6_SUMMARY.md` and the Task 2 notes for the recorded counts and semantics.
 
-- **Step 1 Explicit LPG (`cypher/01_lpg_create.cypher`)**: 160 nodes (23 Films, 6 Series, 23 Heroes, 18 Villains, 23 Allies, 6 AIEntities, 22 Directors, 13 Organizations, 5 InfinityStones, 5 Weapons, 1 Relic, 5 Locations, 4 Universes, 6 Phases) and 449 explicit relationships (`provenance: "explicit"`).
-- **Step 6 Wikidata Enrichment (`cypher/05_wikidata_enrichment.cypher`)**: 138/145 nodes linked (136 unique QIDs verified live), 319 `source: "wikidata"` edges (`PRESENT_IN_WORK`, `DISTRIBUTED_BY`, `PRODUCED_BY`), and 21 additional `:Organization` nodes (181 total nodes, 768 total explicit + Wikidata edges). Independent of Step 2 ontology/inference choices.
+## Colab chatbot and evaluation
 
-## Running Steps 1 & 6
+Upload `MCU_GraphRAG_final.ipynb` to Google Colab. A GPU is not required.
 
-1. Run `cypher/01_lpg_create.cypher` in Neo4j Browser or `cypher-shell` to create the 160-node, 449-edge MCU Phases 1–6 LPG.
-2. Run `cypher/05_wikidata_enrichment.cypher` to apply Wikidata properties (`wikidata_id`, `box_office_usd`, `duration_minutes`, `imdb_id`, etc.) and `source: "wikidata"` relationships.
-3. To rebuild the Wikidata enrichment from the local cache or refresh live from Wikidata SPARQL:
+Add these Colab Secrets and allow notebook access:
 
-   ```bash
-   python wikidata/fetch_wikidata.py --offline   # deterministic replay from wikidata_cache.json
-   python wikidata/fetch_wikidata.py --refresh   # live SPARQL refresh
-   ```
+- `NEO4J_URI`
+- `NEO4J_USERNAME`
+- `NEO4J_PASSWORD`
+- `NEO4J_DATABASE`
+- `OPENROUTER_API_KEY`
 
-See [`docs/STEP1_STEP6_SUMMARY.md`](docs/STEP1_STEP6_SUMMARY.md) for the exact labels, properties, and relationships available to Steps 2–5.
+The selected model is `nvidia/nemotron-3.5-super-vl:free`. Run the installation and definition cells first, then individual question cells. Each question normally requires two model calls. Retries consume additional requests. The notebook can reuse a stored graph result when only the answer needs to be regenerated.
+
+The notebook has three questions for each of five types. Reference queries and gold answers are not passed to the model. Judge final answers for factual completeness, correct source attribution and valid paths. Alternative valid shortest paths are accepted.
+
+The final reviewed CSV records 15 correct answers out of 15. Some answers were regenerated after general prompt corrections. Initial partial responses are retained for error analysis. The CSV contains manual judgments and is not an independent automated score.
+
+Download `chatbot_results.json` and `evaluation_results.csv` from Colab and keep final copies under `evaluation/results/final/`. Save the notebook after running its evaluation cells. Model availability and free quotas are controlled by the provider.
+
+## Local Python tools
+
+From the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+```
+
+Create `.env` in the repository root with NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD and NEO4J_DATABASE. Set NEO4J_USER for the ontology loader. The ontology loader reads environment variables. The Cypher runner and performance scripts read `.env` from the current working directory.
+
+Run these graph stages on a separate development database when rebuilding:
+
+1. `cypher/01_lpg_create.cypher`
+2. `cypher/05_wikidata_enrichment.cypher`
+3. `python ontology/build_ontology.py`
+4. `python ontology/run_cypher.py cypher/02_instance_of.cypher`
+5. `python ontology/run_cypher.py cypher/03_domain_range_check.cypher`
+6. `python ontology/run_cypher.py cypher/04_inference_rules.cypher`
+7. `python ontology/run_cypher.py cypher/06_indexes.cypher`
+
+The loader expects `NEO4J_USERNAME` and also accepts the legacy `NEO4J_USER` variable. The CREATE script is for a fresh graph. Do not reload it into the evaluated database without preparing that database first.
+
+For cached Wikidata replay:
+
+```powershell
+python wikidata/fetch_wikidata.py --offline
+```
+
+Performance scripts:
+
+```powershell
+python performance/measure_indexing.py
+python performance/measure_schema_pruning.py
+```
+
+The indexing benchmark temporarily drops and recreates name indexes. The schema-pruning script makes model requests when an OpenRouter key is configured. Do not run either script as a connection check.
+
+## Optional web application
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Fill Neo4j credentials and the selected provider key. For OpenRouter, leave `OPENCODE_GO_API_KEY` empty and set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`. A key does not choose a model by itself. For local development use `SITE_URL=http://127.0.0.1:4321`, `ALLOWED_ORIGINS=http://127.0.0.1:4321,http://localhost:4321` and `TRUST_PROXY=false`.
+
+Open `http://127.0.0.1:4321`. Restart after credential changes. See `web/deploy/DEPLOY.md` for deployment instructions. Web inference remains a separate validation from the recorded Colab evaluation.
+
+## Prepare an output-free notebook copy
+
+The main notebook keeps its execution evidence. To produce a separate clean copy without overwriting it:
+
+```powershell
+python scripts/build_colab.py
+```
+
+The output is `output/MCU_GraphRAG_final_clean.ipynb`. It clears saved outputs, execution counts and manual grades without running any cell. The main notebook remains unchanged.
+
+## Submission
+
+The final report and presentation will be prepared separately in English. The original Assignment 4 report and slides remain in `report/` and `slides/`. Add the repository and course Pull Request links before submission. No commit or push is required to run the local files.
+
+Do not include `.env`, credentials, local virtual environments, installed dependencies or local backups in the submission.
 
 ## Disclaimer
 

@@ -1,6 +1,10 @@
-# INF 528 – Final Project – Task 2 (Ontology & Inference) + Task 5 (Performance)
+# INF 528 – Final Project – ontology, Colab chatbot/evaluation and performance
 rdflib>=7.0
 rdflib-neo4j>=1.1
-neo4j>=5.14
+neo4j>=5.14,<7
 python-dotenv>=1.0
 tiktoken>=0.7   # Task 5 schema-pruning token measurement
+
+requests>=2.31
+
+pandas>=2.0
