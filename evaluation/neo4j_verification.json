@@ -1,0 +1,303 @@
+{
+  "verified_utc": "2026-12-19T20:46:51.931863+00:00",
+  "scope": "Neo4j read-only only; no OpenRouter/model calls",
+  "counts": {
+    "nodes": 224,
+    "relationships": 1565,
+    "model": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  "gold_checks": [
+    {
+      "id": "Q1",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "actor": "Chris Hemsworth",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "alias": "Iron Man",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "minutes": 181,
+          "provenance": "wikidata"
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "teams": [
+            "Avengers"
+          ],
+          "rule": "same_org",
+          "provenance": "inferred"
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "relationship": "brothers",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "matches_expected": true,
+      "row_count": 2,
+      "rows": [
+        {
+          "object": "Mjolnir",
+          "provenance": "explicit"
+        },
+        {
+          "object": "Stormbreaker",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "path": [
+            "White Vision",
+            "WandaVision",
+            "Disney+",
+            "Deadpool & Wolverine",
+            "Logan"
+          ],
+          "hops": 4,
+          "provenance": [
+            "explicit",
+            "wikidata"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "path": [
+            "Eye of Agamotto",
+            "Stephen Strange",
+            "Natasha Romanoff",
+            "Iron Man 2",
+            "Jon Favreau"
+          ],
+          "hops": 4,
+          "provenance": [
+            "explicit",
+            "inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "matches_expected": true,
+      "row_count": 1,
+      "rows": [
+        {
+          "path": [
+            "Mjolnir",
+            "Thor",
+            "Magneto",
+            "Earth-10005",
+            "Wade Wilson"
+          ],
+          "hops": 4,
+          "provenance": [
+            "explicit",
+            "inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "matches_expected": true,
+      "row_count": 9,
+      "rows": [
+        {
+          "member": "Bruce Banner",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Clint Barton",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Natasha Romanoff",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Sam Wilson",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Steve Rogers",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Thor",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Tony Stark",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Vision",
+          "provenance": "explicit"
+        },
+        {
+          "member": "Wanda Maximoff",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "matches_expected": true,
+      "row_count": 5,
+      "rows": [
+        {
+          "film": "Avengers: Endgame",
+          "provenance": "explicit"
+        },
+        {
+          "film": "Avengers: Infinity War",
+          "provenance": "explicit"
+        },
+        {
+          "film": "Black Panther",
+          "provenance": "explicit"
+        },
+        {
+          "film": "Captain America: Civil War",
+          "provenance": "explicit"
+        },
+        {
+          "film": "Doctor Strange",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "matches_expected": true,
+      "row_count": 2,
+      "rows": [
+        {
+          "work": "Avengers: Age of Ultron",
+          "provenance": "explicit"
+        },
+        {
+          "work": "VisionQuest",
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "matches_expected": true,
+      "row_count": 2,
+      "rows": [
+        {
+          "character": "Nick Fury",
+          "films": 7,
+          "provenance": "explicit"
+        },
+        {
+          "character": "Tony Stark",
+          "films": 8,
+          "provenance": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "matches_expected": true,
+      "row_count": 2,
+      "rows": [
+        {
+          "character": "Steve Rogers",
+          "teammates": 9,
+          "provenance": "inferred"
+        },
+        {
+          "character": "Tony Stark",
+          "teammates": 11,
+          "provenance": "inferred"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "matches_expected": true,
+      "row_count": 2,
+      "rows": [
+        {
+          "film": "Iron Man",
+          "year": 2008,
+          "provenance": "explicit"
+        },
+        {
+          "film": "Thor",
+          "year": 2011,
+          "provenance": "explicit"
+        }
+      ]
+    }
+  ],
+  "shortest_path_checks": [
+    {
+      "start": "White Vision",
+      "end": "Logan",
+      "shortest_hops": 4
+    },
+    {
+      "start": "Eye of Agamotto",
+      "end": "Jon Favreau",
+      "shortest_hops": 4
+    },
+    {
+      "start": "Mjolnir",
+      "end": "Wade Wilson",
+      "shortest_hops": 4
+    }
+  ],
+  "all_passed": true,
+  "openrouter_generation_requests": 0,
+  "id_note": "Question IDs renamed to Q1-Q15 after verification; queries and recorded evidence unchanged. No checks rerun."
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Partial results uploaded by user; original JSON preserved byte-for-byte. status=ok is execution status, not correctness.",
+  "sha256": "22b734dc4201f8ee7740201c5b4ad186fb86d0e2ecbd1037e9a695c5cde8f8f1",
+  "recorded_questions": [
+    "Q1",
+    "Q2",
+    "Q5",
+    "Q9",
+    "Q10",
+    "Q13",
+    "Q6",
+    "Q8",
+    "Q12",
+    "Q15"
+  ],
+  "not_run": [
+    "Q3",
+    "Q4",
+    "Q7",
+    "Q11",
+    "Q14"
+  ],
+  "api_error_question": "Q15",
+  "prompt_version": "Before final-v2 fixes; no tests rerun."
+}

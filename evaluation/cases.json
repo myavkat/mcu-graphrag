@@ -1,0 +1,98 @@
+[
+  {
+    "id": "Q1",
+    "type": "Entity information",
+    "question": "Who plays Thor?",
+    "gold_cypher": "MATCH (h:Hero {name:'Thor'}) RETURN h.actor AS actor,'explicit' AS provenance"
+  },
+  {
+    "id": "Q2",
+    "type": "Entity information",
+    "question": "What is Tony Stark's superhero name?",
+    "gold_cypher": "MATCH (h:Hero {name:'Tony Stark'}) RETURN h.alias AS alias,'explicit' AS provenance"
+  },
+  {
+    "id": "Q3",
+    "type": "Entity information",
+    "question": "How long is Avengers: Endgame?",
+    "gold_cypher": "MATCH (f:Film {name:'Avengers: Endgame'}) WHERE f.wikidata_enriched=true RETURN f.duration_minutes AS minutes,'wikidata' AS provenance"
+  },
+  {
+    "id": "Q4",
+    "type": "Relationship",
+    "question": "Were Tony Stark and Thor teammates?",
+    "gold_cypher": "MATCH (:Hero {name:'Tony Stark'})-[r:TEAMMATE_OF]-(:Hero {name:'Thor'}) RETURN r.teams AS teams,r.rule AS rule,'inferred' AS provenance"
+  },
+  {
+    "id": "Q5",
+    "type": "Relationship",
+    "question": "How are Thor and Loki related?",
+    "gold_cypher": "MATCH (:Hero {name:'Thor'})-[:BROTHER_OF]->(:Villain {name:'Loki'}) RETURN 'brothers' AS relationship,'explicit' AS provenance"
+  },
+  {
+    "id": "Q6",
+    "type": "Relationship",
+    "question": "What weapons does Thor use?",
+    "gold_cypher": "MATCH (:Hero {name:'Thor'})-[r:WIELDS]->(w) RETURN w.name AS object,'explicit' AS provenance ORDER BY object"
+  },
+  {
+    "id": "Q7",
+    "type": "Path-finding",
+    "question": "How is White Vision connected to Wolverine?",
+    "gold_cypher": "MATCH p=(:AIEntity {name:'White Vision'})-[:APPEARED_IN]->(:Series {name:'WandaVision'})-[:DISTRIBUTED_BY {source:'wikidata'}]->(:Organization {name:'Disney+'})<-[:DISTRIBUTED_BY {source:'wikidata'}]-(:Film {name:'Deadpool & Wolverine'})<-[:APPEARED_IN]-(:Hero {name:'Logan'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','wikidata'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance."
+  },
+  {
+    "id": "Q8",
+    "type": "Path-finding",
+    "question": "How is the Eye of Agamotto connected to Jon Favreau?",
+    "gold_cypher": "MATCH p=(:InfinityStone {name:'Eye of Agamotto'})<-[:WIELDS]-(:Hero {name:'Stephen Strange'})-[:COSTAR_OF]-(:Hero {name:'Natasha Romanoff'})-[:APPEARED_IN]->(:Film {name:'Iron Man 2'})<-[:DIRECTED]-(:Director {name:'Jon Favreau'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','inferred'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance."
+  },
+  {
+    "id": "Q9",
+    "type": "Path-finding",
+    "question": "How is Mjolnir connected to Deadpool?",
+    "gold_cypher": "MATCH p=(:Weapon {name:'Mjolnir'})<-[:WIELDS]-(:Hero {name:'Thor'})-[:COSTAR_OF]-(:Ally {name:'Magneto'})-[:FROM_UNIVERSE]->(:Universe {name:'Earth-10005'})<-[:FROM_UNIVERSE]-(:Hero {name:'Wade Wilson'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','inferred'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance."
+  },
+  {
+    "id": "Q10",
+    "type": "Listing",
+    "question": "Who are the members of the Avengers?",
+    "gold_cypher": "MATCH (c)-[:MEMBER_OF]->(:Organization {name:'Avengers'}) RETURN DISTINCT c.name AS member,'explicit' AS provenance ORDER BY member"
+  },
+  {
+    "id": "Q11",
+    "type": "Listing",
+    "question": "Which movies belong to Phase 3?",
+    "gold_cypher": "MATCH (f:Film)-[:PART_OF_PHASE]->(:Phase {name:'Phase 3'}) RETURN f.name AS film,'explicit' AS provenance ORDER BY film"
+  },
+  {
+    "id": "Q12",
+    "type": "Listing",
+    "question": "Which movies and TV shows feature Ultron?",
+    "gold_cypher": "MATCH (:AIEntity {name:'Ultron'})-[:APPEARED_IN]->(w) RETURN DISTINCT w.name AS work,'explicit' AS provenance ORDER BY work"
+  },
+  {
+    "id": "Q13",
+    "type": "Comparison",
+    "question": "Has Tony Stark appeared in more movies than Nick Fury?",
+    "gold_cypher": "MATCH (c:Hero)-[:APPEARED_IN]->(f:Film) WHERE c.name IN ['Tony Stark','Nick Fury'] RETURN c.name AS character,count(DISTINCT f) AS films,'explicit' AS provenance ORDER BY character"
+  },
+  {
+    "id": "Q14",
+    "type": "Comparison",
+    "question": "Who has more teammates, Tony Stark or Steve Rogers?",
+    "gold_cypher": "MATCH (c:Hero)-[r:TEAMMATE_OF]-(m) WHERE c.name IN ['Tony Stark','Steve Rogers'] RETURN c.name AS character,count(DISTINCT m) AS teammates,'inferred' AS provenance ORDER BY character"
+  },
+  {
+    "id": "Q15",
+    "type": "Comparison",
+    "question": "Which movie came out first, Iron Man or Thor?",
+    "gold_cypher": "MATCH (f:Film) WHERE f.name IN ['Iron Man','Thor'] RETURN f.name AS film,f.release_year AS year,'explicit' AS provenance ORDER BY film"
+  }
+]

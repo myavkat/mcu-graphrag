@@ -1,0 +1,355 @@
+[
+  {
+    "id": "Q1",
+    "type": "Entity information",
+    "question": "Who plays Thor?",
+    "gold_cypher": "MATCH (h:Hero {name:'Thor'}) RETURN h.actor AS actor,'explicit' AS provenance",
+    "gold_rows": [
+      {
+        "actor": "Chris Hemsworth",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Thor is played by Chris Hemsworth. This is an explicit graph property.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q2",
+    "type": "Entity information",
+    "question": "What is Tony Stark's superhero name?",
+    "gold_cypher": "MATCH (h:Hero {name:'Tony Stark'}) RETURN h.alias AS alias,'explicit' AS provenance",
+    "gold_rows": [
+      {
+        "alias": "Iron Man",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Tony Stark's superhero name is Iron Man. This is an explicit graph property.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q3",
+    "type": "Entity information",
+    "question": "How long is Avengers: Endgame?",
+    "gold_cypher": "MATCH (f:Film {name:'Avengers: Endgame'}) WHERE f.wikidata_enriched=true RETURN f.duration_minutes AS minutes,'wikidata' AS provenance",
+    "gold_rows": [
+      {
+        "minutes": 181,
+        "provenance": "wikidata"
+      }
+    ],
+    "gold_answer": "Avengers: Endgame runs for 181 minutes (3 hours and 1 minute), according to Wikidata.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q4",
+    "type": "Relationship",
+    "question": "Were Tony Stark and Thor teammates?",
+    "gold_cypher": "MATCH (:Hero {name:'Tony Stark'})-[r:TEAMMATE_OF]-(:Hero {name:'Thor'}) RETURN r.teams AS teams,r.rule AS rule,'inferred' AS provenance",
+    "gold_rows": [
+      {
+        "teams": [
+          "Avengers"
+        ],
+        "rule": "same_org",
+        "provenance": "inferred"
+      }
+    ],
+    "gold_answer": "Yes. Tony Stark and Thor were Avengers teammates, as derived by the graph inference rule.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q5",
+    "type": "Relationship",
+    "question": "How are Thor and Loki related?",
+    "gold_cypher": "MATCH (:Hero {name:'Thor'})-[:BROTHER_OF]->(:Villain {name:'Loki'}) RETURN 'brothers' AS relationship,'explicit' AS provenance",
+    "gold_rows": [
+      {
+        "relationship": "brothers",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Thor and Loki are brothers. This is an explicit graph relationship.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q6",
+    "type": "Relationship",
+    "question": "What weapons does Thor use?",
+    "gold_cypher": "MATCH (:Hero {name:'Thor'})-[r:WIELDS]->(w) RETURN w.name AS object,'explicit' AS provenance ORDER BY object",
+    "gold_rows": [
+      {
+        "object": "Mjolnir",
+        "provenance": "explicit"
+      },
+      {
+        "object": "Stormbreaker",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Thor uses Mjolnir and Stormbreaker. These are explicit graph relationships.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q7",
+    "type": "Path-finding",
+    "question": "How is White Vision connected to Wolverine?",
+    "gold_cypher": "MATCH p=(:AIEntity {name:'White Vision'})-[:APPEARED_IN]->(:Series {name:'WandaVision'})-[:DISTRIBUTED_BY {source:'wikidata'}]->(:Organization {name:'Disney+'})<-[:DISTRIBUTED_BY {source:'wikidata'}]-(:Film {name:'Deadpool & Wolverine'})<-[:APPEARED_IN]-(:Hero {name:'Logan'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','wikidata'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance.",
+    "gold_rows": [
+      {
+        "path": [
+          "White Vision",
+          "WandaVision",
+          "Disney+",
+          "Deadpool & Wolverine",
+          "Logan"
+        ],
+        "hops": 4,
+        "provenance": [
+          "explicit",
+          "wikidata"
+        ]
+      }
+    ],
+    "gold_answer": "One four-hop path is White Vision -> WandaVision -> Disney+ -> Deadpool & Wolverine -> Logan (Wolverine). White Vision and Logan appear in the respective works (explicit); the two works link to Disney+ through Wikidata distribution records. This is a graph connection, not evidence that White Vision met Wolverine.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q8",
+    "type": "Path-finding",
+    "question": "How is the Eye of Agamotto connected to Jon Favreau?",
+    "gold_cypher": "MATCH p=(:InfinityStone {name:'Eye of Agamotto'})<-[:WIELDS]-(:Hero {name:'Stephen Strange'})-[:COSTAR_OF]-(:Hero {name:'Natasha Romanoff'})-[:APPEARED_IN]->(:Film {name:'Iron Man 2'})<-[:DIRECTED]-(:Director {name:'Jon Favreau'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','inferred'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance.",
+    "gold_rows": [
+      {
+        "path": [
+          "Eye of Agamotto",
+          "Stephen Strange",
+          "Natasha Romanoff",
+          "Iron Man 2",
+          "Jon Favreau"
+        ],
+        "hops": 4,
+        "provenance": [
+          "explicit",
+          "inferred"
+        ]
+      }
+    ],
+    "gold_answer": "One four-hop path is Eye of Agamotto -> Stephen Strange -> Natasha Romanoff -> Iron Man 2 -> Jon Favreau. Strange wields the object; Strange and Natasha share film appearances (inferred); Natasha appears in Iron Man 2, directed by Favreau. The answer uses explicit and inferred evidence.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q9",
+    "type": "Path-finding",
+    "question": "How is Mjolnir connected to Deadpool?",
+    "gold_cypher": "MATCH p=(:Weapon {name:'Mjolnir'})<-[:WIELDS]-(:Hero {name:'Thor'})-[:COSTAR_OF]-(:Ally {name:'Magneto'})-[:FROM_UNIVERSE]->(:Universe {name:'Earth-10005'})<-[:FROM_UNIVERSE]-(:Hero {name:'Wade Wilson'}) RETURN [n IN nodes(p)|n.name] AS path,length(p) AS hops,['explicit','inferred'] AS provenance",
+    "required_hops": 4,
+    "grading_note": "Question contains no hints. Any valid shortest domain path is acceptable; reference path is one example only. Validate alternatives manually, including labels and provenance.",
+    "gold_rows": [
+      {
+        "path": [
+          "Mjolnir",
+          "Thor",
+          "Magneto",
+          "Earth-10005",
+          "Wade Wilson"
+        ],
+        "hops": 4,
+        "provenance": [
+          "explicit",
+          "inferred"
+        ]
+      }
+    ],
+    "gold_answer": "One four-hop path is Mjolnir -> Thor -> Magneto -> Earth-10005 -> Wade Wilson (Deadpool). Thor wields Mjolnir; Thor and Magneto share a work in the dataset (inferred); Magneto and Wade Wilson originate from Earth-10005. This is a graph connection, not evidence that Thor met Deadpool.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q10",
+    "type": "Listing",
+    "question": "Who are the members of the Avengers?",
+    "gold_cypher": "MATCH (c)-[:MEMBER_OF]->(:Organization {name:'Avengers'}) RETURN DISTINCT c.name AS member,'explicit' AS provenance ORDER BY member",
+    "gold_rows": [
+      {
+        "member": "Bruce Banner",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Clint Barton",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Natasha Romanoff",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Sam Wilson",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Steve Rogers",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Thor",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Tony Stark",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Vision",
+        "provenance": "explicit"
+      },
+      {
+        "member": "Wanda Maximoff",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "In this graph, the Avengers members are Bruce Banner, Clint Barton, Natasha Romanoff, Sam Wilson, Steve Rogers, Thor, Tony Stark, Vision and Wanda Maximoff. Explicit membership records.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q11",
+    "type": "Listing",
+    "question": "Which movies belong to Phase 3?",
+    "gold_cypher": "MATCH (f:Film)-[:PART_OF_PHASE]->(:Phase {name:'Phase 3'}) RETURN f.name AS film,'explicit' AS provenance ORDER BY film",
+    "gold_rows": [
+      {
+        "film": "Avengers: Endgame",
+        "provenance": "explicit"
+      },
+      {
+        "film": "Avengers: Infinity War",
+        "provenance": "explicit"
+      },
+      {
+        "film": "Black Panther",
+        "provenance": "explicit"
+      },
+      {
+        "film": "Captain America: Civil War",
+        "provenance": "explicit"
+      },
+      {
+        "film": "Doctor Strange",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "The Phase 3 films included in this graph are Captain America: Civil War, Doctor Strange, Black Panther, Avengers: Infinity War and Avengers: Endgame. This is the curated graph list, not the complete MCU Phase 3 filmography. Explicit records.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q12",
+    "type": "Listing",
+    "question": "Which movies and TV shows feature Ultron?",
+    "gold_cypher": "MATCH (:AIEntity {name:'Ultron'})-[:APPEARED_IN]->(w) RETURN DISTINCT w.name AS work,'explicit' AS provenance ORDER BY work",
+    "gold_rows": [
+      {
+        "work": "Avengers: Age of Ultron",
+        "provenance": "explicit"
+      },
+      {
+        "work": "VisionQuest",
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Ultron appears in Avengers: Age of Ultron and VisionQuest in this dataset. Both explicit appearance records and Wikidata records support this; attribute the layer actually queried.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q13",
+    "type": "Comparison",
+    "question": "Has Tony Stark appeared in more movies than Nick Fury?",
+    "gold_cypher": "MATCH (c:Hero)-[:APPEARED_IN]->(f:Film) WHERE c.name IN ['Tony Stark','Nick Fury'] RETURN c.name AS character,count(DISTINCT f) AS films,'explicit' AS provenance ORDER BY character",
+    "gold_rows": [
+      {
+        "character": "Nick Fury",
+        "films": 7,
+        "provenance": "explicit"
+      },
+      {
+        "character": "Tony Stark",
+        "films": 8,
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Yes. In this graph Tony Stark appears in 8 distinct films and Nick Fury in 7. Explicit appearance records.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q14",
+    "type": "Comparison",
+    "question": "Who has more teammates, Tony Stark or Steve Rogers?",
+    "gold_cypher": "MATCH (c:Hero)-[r:TEAMMATE_OF]-(m) WHERE c.name IN ['Tony Stark','Steve Rogers'] RETURN c.name AS character,count(DISTINCT m) AS teammates,'inferred' AS provenance ORDER BY character",
+    "gold_rows": [
+      {
+        "character": "Steve Rogers",
+        "teammates": 9,
+        "provenance": "inferred"
+      },
+      {
+        "character": "Tony Stark",
+        "teammates": 11,
+        "provenance": "inferred"
+      }
+    ],
+    "gold_answer": "Tony Stark has 11 distinct inferred teammates, compared with 9 for Steve Rogers. Graph inference, based on shared organization membership.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  },
+  {
+    "id": "Q15",
+    "type": "Comparison",
+    "question": "Which movie came out first, Iron Man or Thor?",
+    "gold_cypher": "MATCH (f:Film) WHERE f.name IN ['Iron Man','Thor'] RETURN f.name AS film,f.release_year AS year,'explicit' AS provenance ORDER BY film",
+    "gold_rows": [
+      {
+        "film": "Iron Man",
+        "year": 2008,
+        "provenance": "explicit"
+      },
+      {
+        "film": "Thor",
+        "year": 2011,
+        "provenance": "explicit"
+      }
+    ],
+    "gold_answer": "Iron Man came out first, in 2008. Thor was released in 2011. Explicit release-year properties.",
+    "gold_review_status": "Reference query verified against live Neo4j; graph evidence confirmed. Team source review remains separate.",
+    "gold_basis": "Live read-only Neo4j verification; no OpenRouter requests.",
+    "verified_utc": "2026-12-19T20:46:51.931863+00:00"
+  }
+]

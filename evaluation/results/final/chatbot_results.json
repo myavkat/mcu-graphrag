@@ -1,0 +1,1709 @@
+{
+  "Q1": {
+    "question": "Who plays Thor?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (c:Hero {name: 'Thor'})\nRETURN c.name AS name, c.actor AS actor, 'explicit' AS source",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Thor",
+        "actor": "Chris Hemsworth",
+        "source": "explicit"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Chris Hemsworth plays Thor.\nSource: explicit graph property.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (c:Hero {name: 'Thor'})\nRETURN c.name AS name, c.actor AS actor, 'explicit' AS source",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1114,
+          "completion_tokens": 206,
+          "total_tokens": 1320,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 173,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 248,
+          "completion_tokens": 257,
+          "total_tokens": 505,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 242,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 9932,
+    "entities": [
+      "Thor",
+      "Thor"
+    ],
+    "prompt_tokens": 1362,
+    "completion_tokens": 463
+  },
+  "Q5": {
+    "question": "How are Thor and Loki related?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (thor:Hero {name: 'Thor'})\nMATCH (loki:Villain {name: 'Loki'})\nMATCH (thor)-[r]-(loki)\nRETURN\n  thor.name AS character_a,\n  loki.name AS character_b,\n  type(r) AS relationship,\n  CASE WHEN startNode(r) = thor THEN thor.name || ' -> ' || loki.name ELSE loki.name || ' -> ' || thor.name END AS direction,\n  CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END AS source",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "character_a": "Thor",
+        "character_b": "Loki",
+        "relationship": "BROTHER_OF",
+        "direction": "Loki -> Thor",
+        "source": "explicit"
+      },
+      {
+        "character_a": "Thor",
+        "character_b": "Loki",
+        "relationship": "BROTHER_OF",
+        "direction": "Thor -> Loki",
+        "source": "explicit"
+      },
+      {
+        "character_a": "Thor",
+        "character_b": "Loki",
+        "relationship": "FOUGHT",
+        "direction": "Thor -> Loki",
+        "source": "explicit"
+      },
+      {
+        "character_a": "Thor",
+        "character_b": "Loki",
+        "relationship": "COSTAR_OF",
+        "direction": "Loki -> Thor",
+        "source": "inferred"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Thor and Loki are brothers — the brother relationship is recorded explicitly in both directions, but because it is a symmetric family tie it amounts to one fact. They have also fought each other (an explicit battle record). In addition, there is an inferred co-star connection between them, meaning they appear in the same work; that shared appearance by itself does not establish friendship or a meeting.\n\nSource: explicit graph data and graph inference.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (thor:Hero {name: 'Thor'})\nMATCH (loki:Villain {name: 'Loki'})\nMATCH (thor)-[r]-(loki)\nRETURN\n  thor.name AS character_a,\n  loki.name AS character_b,\n  type(r) AS relationship,\n  CASE WHEN startNode(r) = thor THEN thor.name || ' -> ' || loki.name ELSE loki.name || ' -> ' || thor.name END AS direction,\n  CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END AS source",
+        "row_count": 4
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1128,
+          "completion_tokens": 2181,
+          "total_tokens": 3309,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2038,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 357,
+          "completion_tokens": 1326,
+          "total_tokens": 1683,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1236,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 475,
+          "completion_tokens": 1111,
+          "total_tokens": 1586,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1024,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 58393,
+    "entities": [
+      "Loki",
+      "Loki",
+      "Thor",
+      "Thor"
+    ],
+    "prompt_tokens": 1960,
+    "completion_tokens": 4618
+  },
+  "Q9": {
+    "question": "How is Mjolnir connected to Deadpool?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (start:Weapon {name: 'Mjolnir'}), (end:Hero {name: 'Wade Wilson'})\nMATCH path = shortestPath((start)-[:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|TEAMMATE_OF|COSTAR_OF|ALLY_OF|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY*..5]-(end))\nWITH path, nodes(path) AS ns, relationships(path) AS rels\nRETURN [n IN ns | {name: n.name, alias: n.alias, labels: labels(n)}] AS path_nodes,\n       size(rels) AS hop_count,\n       [r IN rels | {type: type(r), source: CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hops",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "path_nodes": [
+          {
+            "alias": null,
+            "labels": [
+              "Weapon"
+            ],
+            "name": "Mjolnir"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Film"
+            ],
+            "name": "Iron Man 2"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Organization"
+            ],
+            "name": "Disney+"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Film"
+            ],
+            "name": "Deadpool & Wolverine"
+          },
+          {
+            "alias": "Deadpool",
+            "labels": [
+              "Hero"
+            ],
+            "name": "Wade Wilson"
+          }
+        ],
+        "hop_count": 4,
+        "hops": [
+          {
+            "source": "explicit",
+            "type": "FEATURED_IN"
+          },
+          {
+            "source": "wikidata",
+            "type": "DISTRIBUTED_BY"
+          },
+          {
+            "source": "wikidata",
+            "type": "DISTRIBUTED_BY"
+          },
+          {
+            "source": "explicit",
+            "type": "APPEARED_IN"
+          }
+        ]
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Mjolnir is linked to Deadpool (Wade Wilson) through a four-step chain: Mjolnir was featured in *Iron Man 2*; *Iron Man 2* is distributed by Disney+; Disney+ distributes *Deadpool & Wolverine*; and Deadpool appeared in *Deadpool & Wolverine*. The first and last links come from explicit graph data, while the two distribution links come from Wikidata.\n\nSource: explicit graph data and Wikidata.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (start:Weapon {name: 'Mjolnir'}), (end:Hero {name: 'Wade Wilson'})\nMATCH path = shortestPath((start)-[:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|TEAMMATE_OF|COSTAR_OF|ALLY_OF|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY*..5]-(end))\nWITH path, nodes(path) AS ns, relationships(path) AS rels\nRETURN [n IN ns | {name: n.name, alias: n.alias, labels: labels(n)}] AS path_nodes,\n       size(rels) AS hop_count,\n       [r IN rels | {type: type(r), source: CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hops",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1126,
+          "completion_tokens": 1118,
+          "total_tokens": 2244,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 956,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 523,
+          "completion_tokens": 926,
+          "total_tokens": 1449,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 825,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 28374,
+    "entities": [
+      "Mjolnir",
+      "Wade Wilson"
+    ],
+    "prompt_tokens": 1649,
+    "completion_tokens": 2044
+  },
+  "Q8": {
+    "question": "How is the Eye of Agamotto connected to Jon Favreau?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (a:InfinityStone {name: 'Eye of Agamotto'}), (b:Director {name: 'Jon Favreau'})\nMATCH path = shortestPath((a)-[r:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY|TEAMMATE_OF|COSTAR_OF|ALLY_OF*..5]-(b))\nRETURN [n IN nodes(path) | {name: n.name, alias: n.alias, labels: labels(n)}] AS nodes,\n       size(relationships(path)) AS hop_count,\n       [i IN range(0, size(relationships(path))-1) | {type: type(relationships(path)[i]), source: CASE WHEN relationships(path)[i].source = 'wikidata' THEN 'wikidata' WHEN coalesce(relationships(path)[i].inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hops",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "nodes": [
+          {
+            "alias": "Time Stone",
+            "labels": [
+              "InfinityStone"
+            ],
+            "name": "Eye of Agamotto"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Film"
+            ],
+            "name": "Doctor Strange"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Universe"
+            ],
+            "name": "Earth-616"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Film"
+            ],
+            "name": "Iron Man"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Director"
+            ],
+            "name": "Jon Favreau"
+          }
+        ],
+        "hop_count": 4,
+        "hops": [
+          {
+            "source": "explicit",
+            "type": "FEATURED_IN"
+          },
+          {
+            "source": "explicit",
+            "type": "SET_IN_UNIVERSE"
+          },
+          {
+            "source": "explicit",
+            "type": "SET_IN_UNIVERSE"
+          },
+          {
+            "source": "explicit",
+            "type": "DIRECTED"
+          }
+        ]
+      }
+    ],
+    "rows_ready": true,
+    "answer": "The Eye of Agamotto, also known as the Time Stone, is featured in the film *Doctor Strange*. *Doctor Strange* is set in the universe Earth-616. The film *Iron Man* is also set in Earth-616, and Jon Favreau directed *Iron Man*. So the Eye of Agamotto connects to Jon Favreau through the shared universe Earth-616: it appears in *Doctor Strange*, which takes place in Earth-616, the same universe where *Iron Man*—directed by Jon Favreau—is set.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (a:InfinityStone {name: 'Eye of Agamotto'}), (b:Director {name: 'Jon Favreau'})\nMATCH path = shortestPath((a)-[r:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY|TEAMMATE_OF|COSTAR_OF|ALLY_OF*..5]-(b))\nRETURN [n IN nodes(path) | {name: n.name, alias: n.alias, labels: labels(n)}] AS nodes,\n       size(relationships(path)) AS hop_count,\n       [i IN range(0, size(relationships(path))-1) | {type: type(relationships(path)[i]), source: CASE WHEN relationships(path)[i].source = 'wikidata' THEN 'wikidata' WHEN coalesce(relationships(path)[i].inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hops",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1132,
+          "completion_tokens": 4266,
+          "total_tokens": 5398,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3962,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 518,
+          "completion_tokens": 1038,
+          "total_tokens": 1556,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 910,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 74783,
+    "entities": [
+      "Eye of Agamotto",
+      "Jon Favreau"
+    ],
+    "prompt_tokens": 1650,
+    "completion_tokens": 5304
+  },
+  "Q7": {
+    "question": "How is White Vision connected to Wolverine?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (a:AIEntity {name: 'White Vision'}), (b:Hero {name: 'Logan'})\nMATCH path = shortestPath((a)-[:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|TEAMMATE_OF|COSTAR_OF|ALLY_OF|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY*..5]-(b))\nWITH path,\n     [n IN nodes(path) | {name: n.name, alias: n.alias, labels: labels(n)}] AS node_maps,\n     [r IN relationships(path) | {type: type(r), source: CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hop_maps\nRETURN node_maps, size(hop_maps) AS hop_count, hop_maps",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "node_maps": [
+          {
+            "alias": null,
+            "labels": [
+              "AIEntity"
+            ],
+            "name": "White Vision"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Series"
+            ],
+            "name": "WandaVision"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Organization"
+            ],
+            "name": "Disney+"
+          },
+          {
+            "alias": null,
+            "labels": [
+              "Film"
+            ],
+            "name": "Deadpool & Wolverine"
+          },
+          {
+            "alias": "Wolverine",
+            "labels": [
+              "Hero"
+            ],
+            "name": "Logan"
+          }
+        ],
+        "hop_count": 4,
+        "hop_maps": [
+          {
+            "source": "explicit",
+            "type": "APPEARED_IN"
+          },
+          {
+            "source": "wikidata",
+            "type": "DISTRIBUTED_BY"
+          },
+          {
+            "source": "wikidata",
+            "type": "DISTRIBUTED_BY"
+          },
+          {
+            "source": "explicit",
+            "type": "APPEARED_IN"
+          }
+        ]
+      }
+    ],
+    "rows_ready": true,
+    "answer": "White Vision is connected to Wolverine (Logan) through this chain: White Vision appeared in the series *WandaVision*; *WandaVision* was distributed by Disney+; Disney+ also distributed the film *Deadpool & Wolverine*; and Wolverine appeared in *Deadpool & Wolverine*. The two “appeared in” links are explicit graph data, while the two “distributed by” links come from Wikidata.\n\nSource: explicit graph data and Wikidata.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (a:AIEntity {name: 'White Vision'}), (b:Hero {name: 'Logan'})\nMATCH path = shortestPath((a)-[:DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|SET_IN_UNIVERSE|SET_IN|TEAMMATE_OF|COSTAR_OF|ALLY_OF|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY*..5]-(b))\nWITH path,\n     [n IN nodes(path) | {name: n.name, alias: n.alias, labels: labels(n)}] AS node_maps,\n     [r IN relationships(path) | {type: type(r), source: CASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END}] AS hop_maps\nRETURN node_maps, size(hop_maps) AS hop_count, hop_maps",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1128,
+          "completion_tokens": 1876,
+          "total_tokens": 3004,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1713,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 524,
+          "completion_tokens": 1397,
+          "total_tokens": 1921,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1295,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 48470,
+    "entities": [
+      "Logan",
+      "Vision",
+      "White Vision"
+    ],
+    "prompt_tokens": 1652,
+    "completion_tokens": 3273
+  },
+  "Q3": {
+    "question": "How long is Avengers: Endgame?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (f:Film {name: 'Avengers: Endgame'})\nRETURN f.name AS name, f.duration_minutes AS duration_minutes, 'wikidata' AS source",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Avengers: Endgame",
+        "duration_minutes": 181,
+        "source": "wikidata"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Avengers: Endgame is 181 minutes long. Source: Wikidata.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (f:Film {name: 'Avengers: Endgame'})\nRETURN f.name AS name, f.duration_minutes AS duration_minutes, 'wikidata' AS source",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1121,
+          "completion_tokens": 350,
+          "total_tokens": 1471,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 308,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 377,
+          "completion_tokens": 318,
+          "total_tokens": 695,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 292,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 421,
+          "completion_tokens": 186,
+          "total_tokens": 607,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 165,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 13425,
+    "entities": [
+      "Avengers",
+      "Avengers: Endgame"
+    ],
+    "prompt_tokens": 1919,
+    "completion_tokens": 854
+  },
+  "Q14": {
+    "question": "Who has more teammates, Tony Stark or Steve Rogers?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (c:Hero)\nWHERE c.name IN ['Tony Stark', 'Steve Rogers']\nMATCH (c)-[r:TEAMMATE_OF]-(teammate)\nWHERE teammate:Hero OR teammate:Ally OR teammate:Villain OR teammate:AIEntity\nRETURN c.name AS name, count(DISTINCT teammate) AS teammate_count, 'inferred' AS source",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Steve Rogers",
+        "teammate_count": 9,
+        "source": "inferred"
+      },
+      {
+        "name": "Tony Stark",
+        "teammate_count": 11,
+        "source": "inferred"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Tony Stark has more teammates, with 11 compared to Steve Rogers' 9.\n\nSource: graph inference",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (c:Hero)\nWHERE c.name IN ['Tony Stark', 'Steve Rogers']\nMATCH (c)-[r:TEAMMATE_OF]-(teammate)\nWHERE teammate:Hero OR teammate:Ally OR teammate:Villain OR teammate:AIEntity\nRETURN c.name AS name, count(DISTINCT teammate) AS teammate_count, 'inferred' AS source",
+        "row_count": 2
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1127,
+          "completion_tokens": 2221,
+          "total_tokens": 3348,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2138,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 393,
+          "completion_tokens": 178,
+          "total_tokens": 571,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 154,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 31757,
+    "entities": [
+      "Steve Rogers",
+      "Tony Stark"
+    ],
+    "prompt_tokens": 1520,
+    "completion_tokens": 2399
+  },
+  "Q4": {
+    "question": "Were Tony Stark and Thor teammates?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (tony:Hero {name: 'Tony Stark'}), (thor:Hero {name: 'Thor'})\nMATCH (tony)-[r:TEAMMATE_OF]-(thor)\nRETURN tony.name AS character1, thor.name AS character2, type(r) AS relationship,\n       CASE WHEN r.source = 'wikidata' THEN 'wikidata'\n            WHEN coalesce(r.inferred, false) THEN 'inferred'\n            ELSE 'explicit' END AS source,\n       r.teams AS teams, r.rule AS rule",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "character1": "Tony Stark",
+        "character2": "Thor",
+        "relationship": "TEAMMATE_OF",
+        "source": "inferred",
+        "teams": [
+          "Avengers"
+        ],
+        "rule": "same_org"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Yes. Tony Stark and Thor were teammates, connected through their shared membership in the Avengers; this teammate relationship is inferred from the graph rather than explicitly recorded.\n\nSource: graph inference",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (tony:Hero {name: 'Tony Stark'}), (thor:Hero {name: 'Thor'})\nMATCH (tony)-[r:TEAMMATE_OF]-(thor)\nRETURN tony.name AS character1, thor.name AS character2, type(r) AS relationship,\n       CASE WHEN r.source = 'wikidata' THEN 'wikidata'\n            WHEN coalesce(r.inferred, false) THEN 'inferred'\n            ELSE 'explicit' END AS source,\n       r.teams AS teams, r.rule AS rule",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1125,
+          "completion_tokens": 1740,
+          "total_tokens": 2865,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1618,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 390,
+          "completion_tokens": 388,
+          "total_tokens": 778,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 351,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 35920,
+    "entities": [
+      "Thor",
+      "Thor",
+      "Tony Stark"
+    ],
+    "prompt_tokens": 1515,
+    "completion_tokens": 2128
+  },
+  "Q11": {
+    "question": "Which movies belong to Phase 3?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (f:Film)-[:PART_OF_PHASE]->(p:Phase {name: 'Phase 3'})\nRETURN f.name AS movie\nORDER BY f.release_year",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "movie": "Captain America: Civil War"
+      },
+      {
+        "movie": "Doctor Strange"
+      },
+      {
+        "movie": "Black Panther"
+      },
+      {
+        "movie": "Avengers: Infinity War"
+      },
+      {
+        "movie": "Avengers: Endgame"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "The Phase 3 movies are Captain America: Civil War, Doctor Strange, Black Panther, Avengers: Infinity War, and Avengers: Endgame.\n\nSource: explicit graph data",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (f:Film)-[:PART_OF_PHASE]->(p:Phase {name: 'Phase 3'})\nRETURN f.name AS movie\nORDER BY f.release_year",
+        "row_count": 5
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1114,
+          "completion_tokens": 306,
+          "total_tokens": 1420,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 267,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 392,
+          "completion_tokens": 222,
+          "total_tokens": 614,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 186,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 7884,
+    "entities": [
+      "Phase 3"
+    ],
+    "prompt_tokens": 1506,
+    "completion_tokens": 528
+  },
+  "Q15": {
+    "question": "Which movie came out first, Iron Man or Thor?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (m:Film)\nWHERE m.name IN ['Iron Man', 'Thor']\nRETURN m.name AS name, m.release_year AS release_year, 'explicit' AS source\nORDER BY m.release_year",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Iron Man",
+        "release_year": 2008,
+        "source": "explicit"
+      },
+      {
+        "name": "Thor",
+        "release_year": 2011,
+        "source": "explicit"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Iron Man came out first. It was released in 2008, while Thor was released in 2011.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (m:Film)\nWHERE m.name IN ['Iron Man', 'Thor']\nRETURN m.name AS name, m.release_year AS release_year, 'explicit' AS source\nORDER BY m.release_year",
+        "row_count": 2
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1134,
+          "completion_tokens": 306,
+          "total_tokens": 1440,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 260,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 393,
+          "completion_tokens": 207,
+          "total_tokens": 600,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 172,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 12466,
+    "entities": [
+      "Iron Man",
+      "Thor",
+      "Thor",
+      "Tony Stark"
+    ],
+    "prompt_tokens": 1527,
+    "completion_tokens": 513
+  },
+  "Q2": {
+    "question": "What is Tony Stark's superhero name?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (t:Hero {name: 'Tony Stark'})\nRETURN t.alias AS superhero_name, 'explicit' AS source",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "superhero_name": "Iron Man",
+        "source": "explicit"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Tony Stark's superhero name is Iron Man.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (t:Hero {name: 'Tony Stark'})\nRETURN t.alias AS superhero_name, 'explicit' AS source",
+        "row_count": 1
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1116,
+          "completion_tokens": 139,
+          "total_tokens": 1255,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 109,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 366,
+          "completion_tokens": 296,
+          "total_tokens": 662,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 279,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 5864,
+    "entities": [
+      "Tony Stark"
+    ],
+    "prompt_tokens": 1482,
+    "completion_tokens": 435
+  },
+  "Q6": {
+    "question": "What weapons does Thor use?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (thor:Hero {name: 'Thor'})-[:WIELDS]->(weapon:Weapon)\nRETURN DISTINCT weapon.name AS weapon",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "weapon": "Mjolnir"
+      },
+      {
+        "weapon": "Stormbreaker"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Thor uses Mjolnir and Stormbreaker.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (thor:Hero {name: 'Thor'})-[:WIELDS]->(weapon:Weapon)\nRETURN DISTINCT weapon.name AS weapon",
+        "row_count": 2
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1116,
+          "completion_tokens": 317,
+          "total_tokens": 1433,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 284,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 365,
+          "completion_tokens": 215,
+          "total_tokens": 580,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 196,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 82176,
+    "entities": [
+      "Thor",
+      "Thor"
+    ],
+    "prompt_tokens": 1481,
+    "completion_tokens": 532
+  },
+  "Q10": {
+    "question": "Who are the members of the Avengers?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (org:Organization {name: 'Avengers'})\nMATCH (c)-[r:MEMBER_OF]->(org)\nRETURN c.name AS name, c.alias AS alias, labels(c) AS labels, c.role AS role, c.real_name AS real_name, type(r) AS relationship,\nCASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END AS source\nORDER BY name",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Bruce Banner",
+        "alias": "Hulk",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Clint Barton",
+        "alias": "Hawkeye",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Natasha Romanoff",
+        "alias": "Black Widow",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Sam Wilson",
+        "alias": "Falcon / Captain America",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Steve Rogers",
+        "alias": "Captain America",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Thor",
+        "alias": "Thor",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Tony Stark",
+        "alias": "Iron Man",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Vision",
+        "alias": null,
+        "labels": [
+          "AIEntity"
+        ],
+        "role": "Synthezoid Avenger",
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      },
+      {
+        "name": "Wanda Maximoff",
+        "alias": "Scarlet Witch",
+        "labels": [
+          "Hero"
+        ],
+        "role": null,
+        "real_name": null,
+        "relationship": "MEMBER_OF",
+        "source": "explicit"
+      }
+    ],
+    "rows_ready": true,
+    "answer": "The members of the Avengers are:\n\n- Bruce Banner (Hulk)\n- Clint Barton (Hawkeye)\n- Natasha Romanoff (Black Widow)\n- Sam Wilson (Falcon / Captain America)\n- Steve Rogers (Captain America)\n- Thor\n- Tony Stark (Iron Man)\n- Vision, described as a synthezoid Avenger\n- Wanda Maximoff (Scarlet Witch)\n\nEach of these individuals has an explicit membership relationship (MEMBER_OF) connecting them to the Avengers.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (org:Organization {name: 'Avengers'})\nMATCH (c)-[r:MEMBER_OF]->(org)\nRETURN c.name AS name, c.alias AS alias, labels(c) AS labels, c.role AS role, c.real_name AS real_name, type(r) AS relationship,\nCASE WHEN r.source = 'wikidata' THEN 'wikidata' WHEN coalesce(r.inferred, false) THEN 'inferred' ELSE 'explicit' END AS source\nORDER BY name",
+        "row_count": 9
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1118,
+          "completion_tokens": 2074,
+          "total_tokens": 3192,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1963,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 621,
+          "completion_tokens": 681,
+          "total_tokens": 1302,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 571,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 34990,
+    "entities": [
+      "Avengers",
+      "The Avengers"
+    ],
+    "prompt_tokens": 1739,
+    "completion_tokens": 2755
+  },
+  "Q12": {
+    "question": "Which movies and TV shows feature Ultron?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (u:AIEntity {name: 'Ultron'})-[:APPEARED_IN]->(w)\nWHERE w:Film OR w:Series\nRETURN DISTINCT w.name AS name, labels(w) AS labels\nORDER BY w.name",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "name": "Avengers: Age of Ultron",
+        "labels": [
+          "Film"
+        ]
+      },
+      {
+        "name": "VisionQuest",
+        "labels": [
+          "Series"
+        ]
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Ultron is featured in the film *Avengers: Age of Ultron* and the TV series *VisionQuest*.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (u:AIEntity {name: 'Ultron'})-[:APPEARED_IN]->(w)\nWHERE w:Film OR w:Series\nRETURN DISTINCT w.name AS name, labels(w) AS labels\nORDER BY w.name",
+        "row_count": 2
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1115,
+          "completion_tokens": 304,
+          "total_tokens": 1419,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 249,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 382,
+          "completion_tokens": 382,
+          "total_tokens": 764,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 350,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 42056,
+    "entities": [
+      "Ultron"
+    ],
+    "prompt_tokens": 1497,
+    "completion_tokens": 686
+  },
+  "Q13": {
+    "question": "Has Tony Stark appeared in more movies than Nick Fury?",
+    "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+    "cypher": "MATCH (tony:Hero {name: 'Tony Stark'}), (fury:Hero {name: 'Nick Fury'})\nOPTIONAL MATCH (tony)-[:APPEARED_IN]->(tFilm:Film)\nOPTIONAL MATCH (fury)-[:APPEARED_IN]->(fFilm:Film)\nWITH tony, fury, count(DISTINCT tFilm) AS tonyCount, count(DISTINCT fFilm) AS furyCount\nWITH [{name: tony.name, count: tonyCount}, {name: fury.name, count: furyCount}] AS rows\nUNWIND rows AS row\nRETURN row.name AS character, row.count AS film_count",
+    "prompt_version": "final-v3",
+    "rows": [
+      {
+        "character": "Tony Stark",
+        "film_count": 8
+      },
+      {
+        "character": "Nick Fury",
+        "film_count": 7
+      }
+    ],
+    "rows_ready": true,
+    "answer": "Yes. Tony Stark has appeared in 8 movies, while Nick Fury has appeared in 7 movies, so Tony Stark has appeared in more movies than Nick Fury.\n\nSource: explicit graph data.",
+    "status": "ok",
+    "attempts": [
+      {
+        "cypher": "MATCH (tony:Hero {name: 'Tony Stark'}), (fury:Hero {name: 'Nick Fury'})\nOPTIONAL MATCH (tony)-[:APPEARED_IN]->(tFilm:Film)\nOPTIONAL MATCH (fury)-[:APPEARED_IN]->(fFilm:Film)\nWITH tony, fury, count(DISTINCT tFilm) AS tonyCount, count(DISTINCT fFilm) AS furyCount\nWITH [{name: tony.name, count: tonyCount}, {name: fury.name, count: furyCount}] AS rows\nUNWIND rows AS row\nRETURN row.name AS character, row.count AS film_count",
+        "row_count": 2
+      }
+    ],
+    "calls": [
+      {
+        "stage": "cypher",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 1127,
+          "completion_tokens": 3783,
+          "total_tokens": 4910,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3634,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "answer",
+        "ok": true,
+        "http": 200,
+        "actual_model": "nvidia/nemotron-3.5-super-vl:free",
+        "usage": {
+          "prompt_tokens": 377,
+          "completion_tokens": 206,
+          "total_tokens": 583,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 165,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    ],
+    "duration_ms": 64614,
+    "entities": [
+      "Nick Fury",
+      "Tony Stark"
+    ],
+    "prompt_tokens": 1504,
+    "completion_tokens": 3989
+  }
+}
