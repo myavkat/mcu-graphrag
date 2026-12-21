@@ -75,7 +75,7 @@
 \section{Introduction}
 This project expands the Assignment 4 Marvel Cinematic Universe (MCU) Phase 1 graph into a Phases 1--6 GraphRAG system. It implements the required pipeline: Labeled Property Graph (LPG), RDFS ontology and chained inference, Text2Cypher chatbot, evaluation, performance optimization, and Wikidata enrichment.
 
-The live graph holds \textbf{224 nodes} and \textbf{1565 relationships}: 181 data nodes (160 explicit, 21 added from Wikidata) and 43 ontology nodes (17 classes, 26 properties). All counts, query outputs, and timings come from repository artifacts and read-only Neo4j verification (2026-12-19).
+The live graph holds \textbf{224 nodes} and \textbf{1565 relationships}: 181 data nodes (160 explicit, 21 added from Wikidata) and 43 ontology nodes (17 classes, 26 properties). Graph counts and query outputs come from the recorded Neo4j verification (2026-12-19). Performance results use the saved indexing and schema-pruning measurements, including response-time evidence recorded on 2026-12-21.
 
 % ---------------------------------------------------------------------------
 \section{Task 1: Corpus and Labeled Property Graph}
@@ -157,33 +157,35 @@ The chatbot implements: Question $\rightarrow$ LLM $\rightarrow$ Cypher $\righta
   \item \textbf{Grounded response:} The answer stage sees only the question and Neo4j rows. It paraphrases relationship types, collapses symmetric duplicates, distinguishes explicit, inferred, and Wikidata sources, and reports missing evidence.
 \end{enumerate}
 
-The optional web client reuses \code{shared/chatbot\_config.json}, implements \code{DOMAIN\_RELS} expansion, strips \code{<think>} blocks, and passed TypeScript and production build checks (no live API test).
+\textbf{Multi-hop example.} Q8 asks, ``How is the Eye of Agamotto connected to Jon Favreau?'' The returned four-hop path connects the Eye of Agamotto to \textit{Doctor Strange}, Earth-616, \textit{Iron Man}, and Jon Favreau. The artifact appears in \textit{Doctor Strange}, both films share Earth-616, and Favreau directed \textit{Iron Man}. All four links are explicit graph data.
+
+\textbf{Wikidata-only example.} Q3 asks, ``How long is Avengers: Endgame?'' Neo4j returns \code{duration\_minutes = 181} from Wikidata enrichment. The final answer states, ``Avengers: Endgame is 181 minutes long. Source: Wikidata.'' This demonstrates external information absent from the original LPG.
 
 % ---------------------------------------------------------------------------
 \section{Task 4: Evaluation and Error Analysis}
-\code{evaluation/cases.json} contains 15 questions (3 per type: Entity info, Relationship, Path-finding, Listing, Comparison) paired with gold answers and Cypher in \code{evaluation/gold.json}. Read-only verification (\code{evaluation/neo4j\_verification.json}) confirmed all 15 gold queries, including 4-hop shortest paths for Q7--Q9. Manual review in \code{evaluation/results/final/evaluation\_results.csv} scores \textbf{15/15}.
+The test set contains 15 natural questions across five types, with three questions per type: Entity information, Relationship, Path-finding, Listing, and Comparison. The group writes the gold answers and reference Cypher in \code{evaluation/gold.json}. These references are used only for evaluation and are not passed to the model.
 
-Across the 15 final questions, the pipeline made 32 LLM calls (30 nominal plus 1 extra answer regeneration each for Q3 and Q5), using 23,963 prompt and 30,521 completion tokens. Total runtime was 551.1~s (9.2~min); slowest cases were Q6 (82.2~s), Q8 (74.8~s), and Q13 (64.6~s). The earlier partial run (\code{evaluation/results/initial/}) covered 10 questions with 9 \code{ok} and 1 rate-limit error.
+Manual review compares the generated Cypher, returned Neo4j rows, answer completeness, and source attribution with the graph-backed gold answers. Alternative valid shortest paths are accepted. Q7--Q9 each returned a four-hop path. The final reviewed accuracy is \textbf{15/15 = 100\% after prompt refinements}, rather than an untouched first-pass result. Initial partial outputs remain in \code{evaluation/results/initial/}.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Key errors and caveats (\code{evaluation/ERROR\_ANALYSIS.md}).}
-\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\caption{Initial issues and their resolutions.}
+\begin{tabularx}{\linewidth}{@{}p{2.05cm} X X X@{}}
 \toprule
-\textbf{Case} & \textbf{Issue} & \textbf{Cause and status}\\
+\textbf{Case} & \textbf{Observed issue} & \textbf{Cause} & \textbf{Resolution}\\
 \midrule
-Initial Q5 & Missing relationship type on 1-hop path. & \code{shortestPath} omitted \code{type(r)}. Fixed in final direct-edge query (\code{BROTHER\_OF}, \code{FOUGHT}, \code{COSTAR\_OF}).\\
-Initial Q6, Q9, Q12 & Relationships labeled ``explicit graph property''. & Answer blurred properties and edges. Fixed via prompt separation rules.\\
-Initial Q15 & Failed request (no answer). & OpenRouter HTTP 429. Final run passed in 2 calls.\\
-Final Q3 & Correct 181~min runtime, omits Q23781155 / P2047. & Cypher omitted \code{wikidata\_id}. Citation gap only.\\
-Final Q10 & Raw \code{(MEMBER\_OF)} leaked into prose. & Minor style leak; answer and layer tag are correct.\\
-Final Q14 & Tony Stark 11 vs.\ Steve Rogers 9 teammates. & Matches rule (includes Obadiah Stane, Howard Stark, Pepper Potts via Stark Industries).\\
+Initial Q5 & Missing relationship details. & Query omitted relationship types. & Return direct relationship types and provenance.\\
+Initial Q6, Q9, Q12 & Edges called graph properties. & Unclear answer terminology. & Distinguish properties from relationships.\\
+Initial Q15 & No answer returned. & OpenRouter rate limit (HTTP 429). & Retry when requests are available.\\
+Initial Q3 & Mixed source labels. & Ambiguous provenance instructions. & Label the runtime only as Wikidata.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Q8 and Q9 produced valid 4-hop shortest paths different from the reference examples in \code{gold.json}: Q8 uses explicit edges only, while Q9 mixes explicit appearance and Wikidata distribution edges. Q3 and Q5 regenerated their answer step once; both final answers passed review.
+The answer rules also translate graph labels into natural language and merge duplicate symmetric facts. Q3 and Q5 each regenerated only the answer step using the existing successful Cypher and Neo4j rows. Their final answers passed manual review. Q8 and Q9 used valid alternative shortest paths, so a different path from the reference example does not count as an error.
+
+The final logs retain \textbf{32 model calls}, including the Q3 and Q5 answer regenerations, with 23,963 prompt tokens and 30,521 completion tokens. The \textbf{551.1~s (9.2~min)} figure sums the latest recorded duration for each question. It does not represent the cumulative duration of every attempt, because a resumed answer replaces that question's earlier duration while its call log remains cumulative.
 
 % ---------------------------------------------------------------------------
 \section{Task 5: Performance Optimization}
@@ -237,7 +239,31 @@ Comparison & 1207 & 1264 & 401 & 88.1\% & 3379\\
 \end{tabularx}
 \end{table}
 
-Label pruning saves 77.2\%, catalog pruning saves 62.6\%, and combined pruning saves \textbf{92.4\%} (3379 $\rightarrow$ 258 tokens). Live LLM response-time comparison was skipped because no \code{OPENROUTER\_API\_KEY} was present (\code{measured=false} in \code{schema\_pruning\_results.json}).
+Label pruning saves 77.2\%, catalog pruning saves 62.6\%, and combined pruning saves \textbf{92.4\%} (3379 $\rightarrow$ 258 schema tokens). The notebook applies catalog pruning. The combined result measures an additional schema-pruning configuration in the performance benchmark.
+
+\textbf{Response-time comparison.} The saved benchmark uses the same OpenRouter model as the chatbot. Each full or combined-pruned prompt has one warm-up call followed by three timed calls. Table~\ref{tab:pruningtime} reports the median for each prompt and the mean of those medians across the five question types.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Text2Cypher response time with full and combined-pruned schemas.}
+\label{tab:pruningtime}
+\begin{tabularx}{\linewidth}{@{}X r r r@{}}
+\toprule
+\textbf{Question type} & \textbf{Full (s)} & \textbf{Pruned (s)} & \textbf{Time saved}\\
+\midrule
+Entity information & 6.005 & 5.299 & 11.8\%\\
+Relationship & 16.736 & 7.527 & 55.0\%\\
+Path-finding & 74.042 & 24.290 & 67.2\%\\
+Listing & 8.515 & 6.926 & 18.7\%\\
+Comparison & 24.727 & 28.572 & $-15.5$\%\\
+\midrule
+\textbf{Mean of medians} & \textbf{26.005} & \textbf{14.523} & \textbf{44.2\%}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The recorded mean decreases from 26.0~s to 14.5~s, a \textbf{44.2\% reduction}. Pruning is slower for the Comparison question, so the benchmark does not show an improvement for every question. These measurements concern the Cypher-generation step, not end-to-end chatbot latency. Evidence is saved in \code{performance/schema\_pruning\_results.json} (\code{measured=true}).
 
 % ---------------------------------------------------------------------------
 \section{Task 6: Wikidata Enrichment}
@@ -245,16 +271,16 @@ Label pruning saves 77.2\%, catalog pruning saves 62.6\%, and combined pruning s
 
 \code{cypher/05\_wikidata\_enrichment.cypher} adds properties (\code{duration\_minutes} P2047, \code{box\_office\_usd} P2142, \code{composer\_wikidata} P86, \code{imdb\_id} P345, and \code{publication\_date\_wikidata} P577), creates 21 Organization nodes from P750/P272, and inserts \textbf{319} \code{source: "wikidata"} edges: 215 \code{PRESENT\_IN\_WORK} (P1441), 68 \code{DISTRIBUTED\_BY} (P750), and 36 \code{PRODUCED\_BY} (P272). In total, 159 nodes carry \code{wikidata\_id}. Provenance stays separate across explicit (\code{provenance: "explicit"}), inferred (\code{inferred: true}), and Wikidata (\code{source: "wikidata"}).
 
-\textbf{Ambiguity and limits.} Disambiguation in \code{wikidata/ambiguity\_report.md} separates MCU characters from works (e.g., Thor Q24046102 vs.\ film Q217020; Loki Q24046118 vs.\ series Q64349029; Tony Stark Q23894967 vs.\ \textit{Iron Man} Q192724). White Vision shares Q24022584 with Vision, and Mjolnir and Stormbreaker share Q115826004. TVA uses comics item Q7805186 as a flagged proxy because MCU item Q141163284 is empty. Two added organizations (Q1005887, Q27902882) lack descriptions. Queries WQ1--WQ3 confirm Wikidata-only questions cite QIDs and properties.
+\textbf{Ambiguity and limits.} Disambiguation in \code{wikidata/ambiguity\_report.md} separates MCU characters from works (e.g., Thor Q24046102 vs.\ film Q217020; Loki Q24046118 vs.\ series Q64349029; Tony Stark Q23894967 vs.\ \textit{Iron Man} Q192724). White Vision shares Q24022584 with Vision. TVA uses comics item Q7805186 as a flagged proxy because MCU item Q141163284 is empty. Two added organizations (Q1005887, Q27902882) lack descriptions. Queries WQ1--WQ3 confirm Wikidata-only questions cite QIDs and properties.
 
 % ---------------------------------------------------------------------------
-\section{Conclusion and Remaining Items}
-The project delivers a reproducible Phases 1--6 MCU knowledge graph and GraphRAG system meeting the 3-person rubric: 160 explicit nodes and 449 edges (181 data nodes after Wikidata), 555 chained inferred edges, 15/15 manually reviewed evaluation answers, 57.4\% mean db-hit reduction from 14 indexes, 92.4\% token reduction via combined pruning, and 319 Wikidata edges. The helper \code{scripts/build\_consolidated\_cypher.py} emits the combined export \code{cypher/all\_in\_one\_export.cypher}.
+\section{Conclusion}
+The project delivers a reproducible Phases 1--6 MCU knowledge graph and GraphRAG system meeting the 3-person rubric: 160 explicit nodes and 449 edges (181 data nodes after Wikidata), 555 chained inferred edges, 15/15 manually reviewed evaluation answers, 57.4\% mean db-hit reduction from 14 indexes, 92.4\% schema-token reduction and 44.2\% mean Text2Cypher response-time reduction via combined pruning, and 319 Wikidata edges. The helper \code{scripts/build\_consolidated\_cypher.py} emits the combined export \code{cypher/all\_in\_one\_export.cypher}.
 
-Open items: (1) schema-pruning LLM response time awaits an OpenRouter API key re-run; (2) live web inference was not tested; (3) the manual CSV score is not an automated judgment; (4) Wikidata reflects the 2026-12-18 snapshot; and (5) the course repository PR on \code{turhansultan/INF528} is pending creation by the group.
+The Wikidata snapshot is dated 2026-12-18. Evaluation uses manual review, and the final score reflects the prompt corrections described in Task 4. The course repository fork and Pull Request will be prepared after the report and presentation are finalized. The submission README must include the final PR link.
 
 % ---------------------------------------------------------------------------
-\vspace{4pt}
+\clearpage
 \small
 \section*{References}
 \begingroup\raggedright

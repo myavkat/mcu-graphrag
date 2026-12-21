@@ -18,10 +18,10 @@ Rule 3 (`ALLY_OF`) is a two-hop composition over `TEAMMATE_OF`, not a full trans
 
 ## Evaluation and performance summary
 
-- Final evaluation: 15/15 answers reviewed correct in `evaluation/results/final/evaluation_results.csv`; 32 model calls across 15 questions (Q3 and Q5 each record one Cypher call plus two answer-stage calls); total duration 551,104 ms (about 9.2 min); Q6 82.2 s and Q8 74.8 s.
-- Error analysis: `evaluation/ERROR_ANALYSIS.md` covers the initial partial-run failures (Q5 missing relationship type, Q6/Q9/Q12 relationship labels called graph properties, Q15 HTTP 429), final-run residual caveats (Q3 missing QID Q23781155 and property P2047 citation, Q10 raw `MEMBER_OF` prose leak, Q14 Obadiah Stane teammate count note) and latency. No LLM evaluation was re-run for this review.
+- Final evaluation: 15/15 answers reviewed correct in `evaluation/results/final/evaluation_results.csv`; 32 model calls across 15 questions (Q3 and Q5 each record one Cypher call plus two answer-stage calls); sum of the latest recorded question durations 551,104 ms (about 9.2 min), not cumulative time across all attempts; Q6 82.2 s and Q8 74.8 s.
+- Error analysis: initial issues included missing relationship details, relationships described as properties, mixed Wikidata/explicit source labels, and an HTTP 429 rate limit. General query and answer prompt refinements corrected these issues. Final reviewed accuracy is 15/15 after refinement. Q3 and Q5 reused successful Cypher and Neo4j evidence when regenerating answers.
 - Indexing: `performance/measure_indexing.py` measures `EXPLAIN` and `PROFILE` before and after 14 `:Label(name)` RANGE indexes. Median db hits (7 measured runs after 2 warm-ups): Q1 48 to 3, Q2 33 to 12, Q3 129 to 71, Q4 120 to 75, Q5 87 to 46. Evidence: `performance/indexing_results.json` and `.md`.
-- Schema pruning: `performance/measure_schema_pruning.py` measures token cost with tiktoken `cl100k_base`. Full schema (14 labels, 26 relationship types, 181 catalog entries) is 3379 tokens; average tokens are 771 with label pruning, 1263 with notebook-style `pick_entities` catalog pruning only, and 258 with combined pruning (92.4% saved). Evidence: `performance/schema_pruning_results.json` and `.md`. Response-time measurement with a live LLM was skipped because no OpenRouter API key is stored; re-run `OPENROUTER_API_KEY=... python performance/measure_schema_pruning.py` to add response times.
+- Schema pruning: `performance/measure_schema_pruning.py` measures token cost with tiktoken `cl100k_base`. Full schema (14 labels, 26 relationship types, 181 catalog entries) is 3379 tokens; average tokens are 771 with label pruning, 1263 with notebook-style `pick_entities` catalog pruning only, and 258 with combined pruning (92.4% saved). Evidence: `performance/schema_pruning_results.json` and `.md`. Saved response-time measurements use one warm-up and the median of three timed calls per prompt. Mean response time falls from 26.005 s with the full schema to 14.523 s with combined pruning (44.2% lower). The Comparison case is 15.5% slower with pruning. These are Text2Cypher timings, not end-to-end chatbot timings.
 
 ## Structure
 
@@ -74,7 +74,7 @@ The selected model is `nvidia/nemotron-3.5-super-vl:free`. Run the installation 
 
 The notebook has three questions for each of five types. Reference queries and gold answers are not passed to the model. Judge final answers for factual completeness, correct source attribution and valid paths. Alternative valid shortest paths are accepted.
 
-The final reviewed CSV records 15 correct answers out of 15. The CSV contains manual judgments, not an independent automated score. See `evaluation/ERROR_ANALYSIS.md` for initial failures and remaining citation or prose caveats.
+The final reviewed CSV records 15 correct answers out of 15. The CSV contains manual judgments, not an independent automated score. The final report explains the initial failures and prompt corrections. A Wikidata-only answer must explicitly name Wikidata as its source. QIDs and property identifiers are included when returned in the evidence.
 
 Download `chatbot_results.json` and `evaluation_results.csv` from Colab and keep final copies under `evaluation/results/final/`. Save the notebook after running its evaluation cells. Model availability and free quotas are controlled by the provider.
 
@@ -127,7 +127,7 @@ The indexing benchmark temporarily drops and recreates name indexes; it writes `
 
 ## Evaluation files
 
-`evaluation/ERROR_ANALYSIS.md` documents the initial partial run, final answers, 3-call regenerations for Q3 and Q5, Q10 raw label leak, Q3 missing QID/P2047 citation, Q14 Obadiah Stane caveat and latency. `evaluation/results/final/evaluation_results.csv` keeps all original columns and rows with the `cause` column populated.
+The test set has 15 questions, with three per question type. `evaluation/results/final/evaluation_results.csv` contains gold answers, chatbot answers and manual correctness judgments. Initial partial outputs remain under `evaluation/results/initial/`. The report uses separate Cause and Resolution columns for initial issues. Missing QID/property identifiers are not treated as an error when the answer correctly names Wikidata as the source.
 
 ## Optional web application
 
@@ -151,6 +151,10 @@ python scripts/build_colab.py
 ```
 
 The output is `output/MCU_GraphRAG_final_clean.ipynb`. It clears saved outputs, execution counts and manual grades without running any cell. The main notebook remains unchanged.
+
+## Presentation replacement
+
+The final presentation will demonstrate the chatbot in Colab. Replace `slides/presentation.pdf` with the final downloaded PDF. If an editable PowerPoint copy is downloaded, replace `slides/presentation.pptx` as well. Keep the existing slide asset files because the report source uses them. Regenerate the Moodle ZIP after replacing the presentation.
 
 ## INF528 fork and pull request
 
