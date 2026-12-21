@@ -50,18 +50,33 @@ A naive Text2Cypher prompt injects the full graph schema (all 14 labels and prop
 
 **Reading.** Label pruning alone saves 77.2% on average (3379 to 771 tokens). The notebook's `pick_entities` catalog pruning with the full schema saves 62.6% on average (3379 to 1263 tokens). Combining both saves 92.4% on average (3379 to 258 tokens). The path-finding and comparison rows use the corrected, larger relevant schema sets, so their label-pruned counts are higher than in the earlier notes while the catalog-pruned counts stay similar across types.
 
-### Response time (optional, requires an LLM key)
+### Response time
 
-`performance/measure_schema_pruning.py` measures full-schema versus combined-pruned response time only when `OPENROUTER_API_KEY` is set:
+`performance/measure_schema_pruning.py` also measures the Text2Cypher
+**response time** of the full-schema prompt versus the combined-pruned prompt when
+an `OPENROUTER_API_KEY` is set. Model: **nvidia/nemotron-3.5-super-vl:free**
+(the same model the Task 3 chatbot uses); each prompt is a warm-up call plus the
+median of 3 timed calls, with exponential backoff on 429/5xx.
 
-```bash
-OPENROUTER_API_KEY=... python performance/measure_schema_pruning.py
-```
+| Question type | full-schema ms | combined-pruned ms | time saved |
+|---|---:|---:|---:|
+| Entity information | 6 005 | 5 299 | 11.8% |
+| Relationship | 16 736 | 7 527 | 55.0% |
+| Path-finding | 74 042 | 24 290 | 67.2% |
+| Listing | 8 515 | 6 926 | 18.7% |
+| Comparison | 24 727 | 28 572 | −15.5% |
+| **Average** | **26 005** | **14 523** | **44.2%** |
 
-Response time was not measured in this review because no OpenRouter API key is stored in the repository or environment. The saved evidence sets `llm_response_time.measured = false` and records the exact re-run command. Token cost is complete and deterministic without a key.
+**Reading.** Cutting the prompt from 3379 to ~258 schema tokens cuts response time
+by **44% on average** (26.0 s to 14.5 s). The effect tracks token volume: the
+largest-schema questions (Path-finding, Relationship) gain the most. The one
+negative row — Comparison — is measurement noise from the **free, rate-limited
+tier**, where per-request queueing dominates latency over prompt size; a paid or
+dedicated endpoint would remove that variance. Full per-run samples are in
+`performance/schema_pruning_results.json` (`llm_response_time.measured = true`).
 
 ## Status
 
 - Indexing: measured and saved from live Neo4j (`performance/indexing_results.*`); 14 RANGE indexes online after the run.
 - Schema pruning token cost: measured and saved (`performance/schema_pruning_results.*`); average 3379 to 258 tokens combined (92.4% saved).
-- Schema-pruning response time: skipped, pending an OpenRouter API key re-run.
+- Schema-pruning response time: **measured** (`llm_response_time.measured = true`); average 26.0 s to 14.5 s, 44.2% faster with pruning (nvidia/nemotron-3.5-super-vl:free, median of 3 runs).

@@ -28,7 +28,9 @@ evidence to performance/schema_pruning_results.json and .md.
 import json
 import os
 import re
+import statistics
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +51,9 @@ tok = lambda s: len(ENC.encode(s))
 
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY") or cfg.get("OPENROUTER_API_KEY")
 MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+# Response-time sampling: median of TIME_RUNS timed calls (+1 untimed warm-up)
+# per prompt, so a single slow free-tier call does not skew the comparison.
+TIME_RUNS = 3
 
 # --- domain/range of every relationship type (mirrors the Task 2 ontology) ----
 REL_SCHEMA = {
@@ -168,18 +173,41 @@ def schema_text(labels, rels, props, catalog_entries):
     return "\n".join(lines)
 
 
-def call_llm(system, user):
+def call_llm(system, user, retries=5):
+    """One OpenRouter chat call. Retries with exponential backoff on 429/5xx
+    (the free tier rate-limits), returning (elapsed_ms, prompt_tokens)."""
     body = json.dumps({"model": MODEL, "temperature": 0,
                        "messages": [{"role": "system", "content": system},
                                     {"role": "user", "content": user}]}).encode()
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=body,
-        headers={"Authorization": f"Bearer {OPENROUTER_KEY}",
-                 "Content-Type": "application/json"})
-    t0 = time.time()
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read())
-    return round((time.time() - t0) * 1000), data.get("usage", {}).get("prompt_tokens")
+    for attempt in range(retries):
+        req = urllib.request.Request(
+            "https://openrouter.ai/api/v1/chat/completions", data=body,
+            headers={"Authorization": f"Bearer {OPENROUTER_KEY}",
+                     "Content-Type": "application/json"})
+        t0 = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read())
+            return round((time.time() - t0) * 1000), data.get("usage", {}).get("prompt_tokens")
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            retryable = isinstance(exc, urllib.error.URLError) and not isinstance(exc, urllib.error.HTTPError)
+            if isinstance(exc, urllib.error.HTTPError):
+                retryable = exc.code in (429, 500, 502, 503, 504)
+            if retryable and attempt < retries - 1:
+                time.sleep(2 ** attempt)   # 1, 2, 4, 8, 16s
+                continue
+            raise
+
+
+def time_prompt(system, user):
+    """Warm-up once (untimed), then return the median of TIME_RUNS timed calls."""
+    call_llm(system, user)
+    samples = []
+    for _ in range(TIME_RUNS):
+        ms, _ = call_llm(system, user)
+        samples.append(ms)
+        time.sleep(0.5)
+    return round(statistics.median(samples), 1)
 
 
 def markdown_report(payload):
@@ -209,9 +237,19 @@ def markdown_report(payload):
     lines.append("Catalog-pruned = full schema with catalog reduced by notebook pick_entities logic.")
     lines.append("Combined = relevant labels/properties/relationships with pick_entities catalog.")
     lines.append("")
-    lines.append(f"LLM response-time measurement: measured={payload['llm_response_time']['measured']}. "
-                 f"{payload['llm_response_time']['note']}")
+    rt = payload["llm_response_time"]
+    lines.append(f"LLM model: {rt['model']}.")
+    lines.append(f"LLM response-time measurement: measured={rt['measured']}. {rt['note']}")
     lines.append("")
+    if rt["measured"]:
+        lines.append("| Question type | full-schema ms | combined-pruned ms | time saved |")
+        lines.append("|---|---:|---:|---:|")
+        for row in payload["rows"]:
+            lines.append(f"| {row['type']} | {row['full_ms']} | {row['combined_ms']} | "
+                         f"{row.get('time_saved_pct', 0)}% |")
+        lines.append(f"| Average | {rt['avg_full_ms']} | {rt['avg_combined_ms']} | "
+                     f"{rt['avg_time_saved_pct']}% |")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -273,10 +311,11 @@ def main():
         line = (f"{item['type']:<19} {ft:>6} {lt:>7} {ct:>8} {cb:>9} "
                 f"{100.0 * (ft - cb) / ft:>6.1f}%")
         if measure_time:
-            full_ms, _ = call_llm(full + "\nReturn one read-only Cypher query.", item["q"])
-            combined_ms, _ = call_llm(combined + "\nReturn one read-only Cypher query.", item["q"])
+            full_ms = time_prompt(full + "\nReturn one read-only Cypher query.", item["q"])
+            combined_ms = time_prompt(combined + "\nReturn one read-only Cypher query.", item["q"])
             row["full_ms"] = full_ms
             row["combined_ms"] = combined_ms
+            row["time_saved_pct"] = round(100.0 * (full_ms - combined_ms) / full_ms, 1) if full_ms else None
             line += f" {full_ms:>8} {combined_ms:>11}"
         print(line)
         rows.append(row)
@@ -294,10 +333,19 @@ def main():
           f"{avg['combined_saved_pct']:>6.1f}%")
 
     if measure_time:
+        fulls = [r["full_ms"] for r in rows]
+        combs = [r["combined_ms"] for r in rows]
+        print(f"{'AVG response ms':<19} full={round(statistics.mean(fulls),1)}  "
+              f"combined={round(statistics.mean(combs),1)}")
         llm_info = {
             "measured": True,
             "model": MODEL,
-            "note": "Response times measured against OpenRouter for this run.",
+            "runs_per_prompt": TIME_RUNS,
+            "avg_full_ms": round(statistics.mean(fulls), 1),
+            "avg_combined_ms": round(statistics.mean(combs), 1),
+            "avg_time_saved_pct": round(100.0 * (sum(fulls) - sum(combs)) / sum(fulls), 1) if sum(fulls) else None,
+            "note": (f"Median of {TIME_RUNS} timed runs (+1 warm-up) per prompt against "
+                     f"OpenRouter model {MODEL}."),
         }
     else:
         llm_info = {
@@ -312,6 +360,7 @@ def main():
 
     payload = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "model": MODEL,
         "encoding": "cl100k_base (tiktoken)",
         "catalog_entries": len(catalog),
         "full_schema_tokens": full_tok,

@@ -1,6 +1,6 @@
 # Task 5 Schema-Pruning Token Evidence
 
-Generated (UTC): 2026-12-21T04:41:34.491629+00:00
+Generated (UTC): 2026-12-21T15:09:14.732989+00:00
 
 Catalog entries introspected live: 181. Encoding: cl100k_base (tiktoken).
 
@@ -18,4 +18,14 @@ Label-pruned = relevant labels/properties/relationships with catalog filtered by
 Catalog-pruned = full schema with catalog reduced by notebook pick_entities logic.
 Combined = relevant labels/properties/relationships with pick_entities catalog.
 
-LLM response-time measurement: measured=False. Skipped: no OPENROUTER_API_KEY in environment or .env. Re-run `OPENROUTER_API_KEY=... python performance/measure_schema_pruning.py` to measure full-schema vs pruned-schema response time.
+LLM model: nvidia/nemotron-3.5-super-vl:free.
+LLM response-time measurement: measured=True. Median of 3 timed runs (+1 warm-up) per prompt against OpenRouter model nvidia/nemotron-3.5-super-vl:free.
+
+| Question type | full-schema ms | combined-pruned ms | time saved |
+|---|---:|---:|---:|
+| Entity information | 6005 | 5299 | 11.8% |
+| Relationship | 16736 | 7527 | 55.0% |
+| Path-finding | 74042 | 24290 | 67.2% |
+| Listing | 8515 | 6926 | 18.7% |
+| Comparison | 24727 | 28572 | -15.5% |
+| Average | 26005 | 14522.8 | 44.2% |
