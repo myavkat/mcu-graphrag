@@ -1,6 +1,6 @@
 # Sade Colab kullanımı
 
-1. Güncel `MCU_GraphRAG_final.ipynb` dosyasını Colab'a yükle. Yerel dosya henüz GitHub'a gönderilmedi.
+1. Güncel `MCU_GraphRAG_final.ipynb` dosyasını Colab'a yükle. Depo: https://github.com/myavkat/mcu-graphrag (INF528 proje çatalı; kurs deposuna Pull Request bağlantısı grup tarafından açılacak, henüz oluşturulmadı).
 2. Secrets'a `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`, `OPENROUTER_API_KEY` ekle; notebook erişimini aç. GPU gerekmez.
 3. İlk kurulum hücresini, sonra Connection and model, Graph schema and instructions ve Text2Cypher chatbot kod hücrelerini sırayla çalıştır. Bunlar model isteği göndermez.
 4. Önce yalnızca `Q1` soru hücresini çalıştır. Chris Hemsworth cevabı beklenir. Sorunun, üretilen Cypher'ın, ham Neo4j sonucunun ve cevabın çıktısını incele.
@@ -12,4 +12,4 @@
 
 Model: `nvidia/nemotron-3.5-super-vl:free`. Ön kontrol veya gizli model fallback'i yok. Bir soru hücresini tekrar çalıştırmak aynı sorunun sonucunu günceller, yeniden model kotası kullanır.
 
-Gold sorgular ve en kısa yol uzunlukları daha önce yalnızca Neo4j'de doğrulandı; sonuçlar `evaluation/neo4j_verification.json` içinde. Bu sade notebook için model testi yapılmadı. Asıl notebook: `MCU_GraphRAG_final.ipynb`. `chatbot/colab_simple.py` aynı kodun metin kopyasıdır. `scripts/build_colab.py` yalnızca ayrı bir temiz kopya oluşturur ve asıl notebook çıktılarının üzerine yazmaz.
+Gold sorgular ve en kısa yol uzunlukları Neo4j'de doğrulandı; sonuçlar `evaluation/neo4j_verification.json` içinde. Asıl notebook `MCU_GraphRAG_final.ipynb` 15 soruluk değerlendirmeyi ve kayıtlı sonuçları içerir; `chatbot/colab_simple.py` aynı kodun metin kopyasıdır. `scripts/build_colab.py` çıktısız ayrı bir kopya oluşturur ve asıl notebook çıktılarının üzerine yazmaz. Hata analizi `evaluation/ERROR_ANALYSIS.md` içindedir.

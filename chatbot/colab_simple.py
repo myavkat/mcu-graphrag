@@ -119,7 +119,11 @@ def pick_entities(question, limit=25):
     terms = lambda e: [t for t in (e['name'], e['alias'], e['real_name']) if isinstance(t, str) and len(t) > 1]
     found = [e for e in CATALOG if any(re.search(r'(?<!\w)' + re.escape(t.lower()) + r'(?!\w)', q) for t in terms(e))]
     covered = ' '.join(t.lower() for e in found for t in terms(e))
-    words = [re.sub(r"'s$", '', w).lower() for w in re.findall(r"[A-Za-z][\w'-]*", question)[1:] if w[0].isupper() and len(w) > 2]
+    question_words = {'who', 'what', 'which', 'how', 'when', 'where', 'why', 'does', 'do', 'did',
+                      'is', 'are', 'was', 'were', 'has', 'have', 'had', 'can', 'could', 'list', 'name'}
+    words = [re.sub(r"'s$", '', w).lower()
+             for i, w in enumerate(re.findall(r"[A-Za-z][\w'-]*", question))
+             if w[0].isupper() and len(w) > 2 and not (i == 0 and w.lower() in question_words)]
     words = [w for w in words if w not in covered]
     found += [e for e in CATALOG if e not in found and any(w in re.split(r'[\s:]+', t.lower()) for t in terms(e) for w in words)]
     return found[:limit] if found else CATALOG

@@ -1,0 +1,638 @@
+{
+  "generated_utc": "2026-12-21T04:50:49.529621+00:00",
+  "database": {
+    "nodes": 224,
+    "relationships": 1565,
+    "data_nodes": 181,
+    "name_indexes_after": [
+      {
+        "name": "idx_aientity_name",
+        "labelsOrTypes": [
+          "AIEntity"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_ally_name",
+        "labelsOrTypes": [
+          "Ally"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_director_name",
+        "labelsOrTypes": [
+          "Director"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_film_name",
+        "labelsOrTypes": [
+          "Film"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_hero_name",
+        "labelsOrTypes": [
+          "Hero"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_infinitystone_name",
+        "labelsOrTypes": [
+          "InfinityStone"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_location_name",
+        "labelsOrTypes": [
+          "Location"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_organization_name",
+        "labelsOrTypes": [
+          "Organization"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_phase_name",
+        "labelsOrTypes": [
+          "Phase"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_relic_name",
+        "labelsOrTypes": [
+          "Relic"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_series_name",
+        "labelsOrTypes": [
+          "Series"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_universe_name",
+        "labelsOrTypes": [
+          "Universe"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_villain_name",
+        "labelsOrTypes": [
+          "Villain"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      },
+      {
+        "name": "idx_weapon_name",
+        "labelsOrTypes": [
+          "Weapon"
+        ],
+        "properties": [
+          "name"
+        ],
+        "state": "ONLINE"
+      }
+    ]
+  },
+  "method": {
+    "warmups": 2,
+    "runs": 7,
+    "metric": "median PROFILE db hits; server_ms from result_available_after + result_consumed_after; client_ms wall clock",
+    "before_state": "no :Label(name) RANGE indexes",
+    "after_state": "14 RANGE indexes on :Label(name)",
+    "explain_and_profile": true,
+    "llm_key_required": false
+  },
+  "before": {
+    "Q1 Entity information (Hero lookup by name)": {
+      "rows": 1,
+      "dbHits": 48,
+      "dbHits_min": 48,
+      "dbHits_max": 48,
+      "dbHits_all": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 0.714,
+      "client_ms": 48.042,
+      "client_ms_min": 47.353,
+      "index_seek": false,
+      "label_scan": true,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "Filter",
+          "NodeByLabelScan"
+        ],
+        "compact": "ProduceResults -> Projection -> Filter -> NodeByLabelScan"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "Filter",
+        "NodeByLabelScan"
+      ]
+    },
+    "Q2 Relationship (Hero -WIELDS-> Weapon)": {
+      "rows": 2,
+      "dbHits": 33,
+      "dbHits_min": 33,
+      "dbHits_max": 33,
+      "dbHits_all": [
+        33,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 1.286,
+      "client_ms": 49.946,
+      "client_ms_min": 47.768,
+      "index_seek": false,
+      "label_scan": true,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "Filter",
+          "Expand(All)",
+          "NodeByLabelScan"
+        ],
+        "compact": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeByLabelScan"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "Filter",
+        "Expand(All)",
+        "NodeByLabelScan"
+      ]
+    },
+    "Q3 Path-finding (Mjolnir to Wade Wilson, 4 hops)": {
+      "rows": 1,
+      "dbHits": 129,
+      "dbHits_min": 129,
+      "dbHits_max": 129,
+      "dbHits_all": [
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 0.857,
+      "client_ms": 50.961,
+      "client_ms_min": 50.145,
+      "index_seek": false,
+      "label_scan": true,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "ShortestPath",
+          "CartesianProduct",
+          "Filter",
+          "NodeByLabelScan",
+          "Filter",
+          "NodeByLabelScan"
+        ],
+        "compact": "ProduceResults -> Projection -> ShortestPath -> CartesianProduct -> Filter -> NodeByLabelScan -> Filter -> NodeByLabelScan"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "ShortestPath",
+        "CartesianProduct",
+        "Filter",
+        "NodeByLabelScan",
+        "Filter",
+        "NodeByLabelScan"
+      ]
+    },
+    "Q4 Listing (Heroes in a Film)": {
+      "rows": 11,
+      "dbHits": 120,
+      "dbHits_min": 120,
+      "dbHits_max": 120,
+      "dbHits_all": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 1,
+      "client_ms": 50.21,
+      "client_ms_min": 48.516,
+      "index_seek": false,
+      "label_scan": true,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Sort",
+          "Projection",
+          "Filter",
+          "Expand(All)",
+          "Filter",
+          "NodeByLabelScan"
+        ],
+        "compact": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> Filter -> NodeByLabelScan"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Sort",
+        "Projection",
+        "Filter",
+        "Expand(All)",
+        "Filter",
+        "NodeByLabelScan"
+      ]
+    },
+    "Q5 Comparison (teammate counts)": {
+      "rows": 2,
+      "dbHits": 87,
+      "dbHits_min": 87,
+      "dbHits_max": 87,
+      "dbHits_all": [
+        87,
+        87,
+        87,
+        87,
+        87,
+        87,
+        87
+      ],
+      "server_ms": 1,
+      "server_ms_min": 1,
+      "server_ms_mean": 1.429,
+      "client_ms": 49.49,
+      "client_ms_min": 48.531,
+      "index_seek": false,
+      "label_scan": true,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Sort",
+          "EagerAggregation",
+          "Filter",
+          "Expand(All)",
+          "Filter",
+          "NodeByLabelScan"
+        ],
+        "compact": "ProduceResults -> Sort -> EagerAggregation -> Filter -> Expand(All) -> Filter -> NodeByLabelScan"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Sort",
+        "EagerAggregation",
+        "Filter",
+        "Expand(All)",
+        "Filter",
+        "NodeByLabelScan"
+      ]
+    }
+  },
+  "after": {
+    "Q1 Entity information (Hero lookup by name)": {
+      "rows": 1,
+      "dbHits": 3,
+      "dbHits_min": 3,
+      "dbHits_max": 3,
+      "dbHits_all": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 0.857,
+      "client_ms": 48.233,
+      "client_ms_min": 47.867,
+      "index_seek": true,
+      "label_scan": false,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "NodeIndexSeek"
+        ],
+        "compact": "ProduceResults -> Projection -> NodeIndexSeek"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "NodeIndexSeek"
+      ]
+    },
+    "Q2 Relationship (Hero -WIELDS-> Weapon)": {
+      "rows": 2,
+      "dbHits": 12,
+      "dbHits_min": 12,
+      "dbHits_max": 12,
+      "dbHits_all": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 0.857,
+      "client_ms": 48.386,
+      "client_ms_min": 47.33,
+      "index_seek": true,
+      "label_scan": false,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "Filter",
+          "Expand(All)",
+          "NodeIndexSeek"
+        ],
+        "compact": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeIndexSeek"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "Filter",
+        "Expand(All)",
+        "NodeIndexSeek"
+      ]
+    },
+    "Q3 Path-finding (Mjolnir to Wade Wilson, 4 hops)": {
+      "rows": 1,
+      "dbHits": 71,
+      "dbHits_min": 71,
+      "dbHits_max": 71,
+      "dbHits_all": [
+        71,
+        71,
+        71,
+        71,
+        71,
+        71,
+        71
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 1.143,
+      "client_ms": 48.951,
+      "client_ms_min": 48.062,
+      "index_seek": true,
+      "label_scan": false,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Projection",
+          "ShortestPath",
+          "MultiNodeIndexSeek"
+        ],
+        "compact": "ProduceResults -> Projection -> ShortestPath -> MultiNodeIndexSeek"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Projection",
+        "ShortestPath",
+        "MultiNodeIndexSeek"
+      ]
+    },
+    "Q4 Listing (Heroes in a Film)": {
+      "rows": 11,
+      "dbHits": 75,
+      "dbHits_min": 75,
+      "dbHits_max": 75,
+      "dbHits_all": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "server_ms": 1,
+      "server_ms_min": 0,
+      "server_ms_mean": 1.286,
+      "client_ms": 50.367,
+      "client_ms_min": 48.365,
+      "index_seek": true,
+      "label_scan": false,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "Sort",
+          "Projection",
+          "Filter",
+          "Expand(All)",
+          "NodeIndexSeek"
+        ],
+        "compact": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> NodeIndexSeek"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "Sort",
+        "Projection",
+        "Filter",
+        "Expand(All)",
+        "NodeIndexSeek"
+      ]
+    },
+    "Q5 Comparison (teammate counts)": {
+      "rows": 2,
+      "dbHits": 46,
+      "dbHits_min": 46,
+      "dbHits_max": 46,
+      "dbHits_all": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+      ],
+      "server_ms": 1,
+      "server_ms_min": 1,
+      "server_ms_mean": 1.286,
+      "client_ms": 49.22,
+      "client_ms_min": 47.953,
+      "index_seek": true,
+      "label_scan": false,
+      "explain": {
+        "operators": [
+          "ProduceResults",
+          "OrderedAggregation",
+          "Filter",
+          "Expand(All)",
+          "NodeIndexSeek"
+        ],
+        "compact": "ProduceResults -> OrderedAggregation -> Filter -> Expand(All) -> NodeIndexSeek"
+      },
+      "profile_operators": [
+        "ProduceResults",
+        "OrderedAggregation",
+        "Filter",
+        "Expand(All)",
+        "NodeIndexSeek"
+      ]
+    }
+  },
+  "summary": [
+    {
+      "query": "Q1 Entity information (Hero lookup by name)",
+      "before_dbhits": 48,
+      "after_dbhits": 3,
+      "dbhits_reduction_pct": 93.75,
+      "reduction_pct": 93.75,
+      "before_server_ms": 1,
+      "after_server_ms": 1,
+      "before_client_ms": 48.042,
+      "after_client_ms": 48.233,
+      "before_plan": "ProduceResults -> Projection -> Filter -> NodeByLabelScan",
+      "after_plan": "ProduceResults -> Projection -> NodeIndexSeek",
+      "before_explain_compact": "ProduceResults -> Projection -> Filter -> NodeByLabelScan",
+      "after_explain_compact": "ProduceResults -> Projection -> NodeIndexSeek"
+    },
+    {
+      "query": "Q2 Relationship (Hero -WIELDS-> Weapon)",
+      "before_dbhits": 33,
+      "after_dbhits": 12,
+      "dbhits_reduction_pct": 63.64,
+      "reduction_pct": 63.64,
+      "before_server_ms": 1,
+      "after_server_ms": 1,
+      "before_client_ms": 49.946,
+      "after_client_ms": 48.386,
+      "before_plan": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeByLabelScan",
+      "after_plan": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeIndexSeek",
+      "before_explain_compact": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeByLabelScan",
+      "after_explain_compact": "ProduceResults -> Projection -> Filter -> Expand(All) -> NodeIndexSeek"
+    },
+    {
+      "query": "Q3 Path-finding (Mjolnir to Wade Wilson, 4 hops)",
+      "before_dbhits": 129,
+      "after_dbhits": 71,
+      "dbhits_reduction_pct": 44.96,
+      "reduction_pct": 44.96,
+      "before_server_ms": 1,
+      "after_server_ms": 1,
+      "before_client_ms": 50.961,
+      "after_client_ms": 48.951,
+      "before_plan": "ProduceResults -> Projection -> ShortestPath -> CartesianProduct -> Filter -> NodeByLabelScan -> Filter -> NodeByLabelScan",
+      "after_plan": "ProduceResults -> Projection -> ShortestPath -> MultiNodeIndexSeek",
+      "before_explain_compact": "ProduceResults -> Projection -> ShortestPath -> CartesianProduct -> Filter -> NodeByLabelScan -> Filter -> NodeByLabelScan",
+      "after_explain_compact": "ProduceResults -> Projection -> ShortestPath -> MultiNodeIndexSeek"
+    },
+    {
+      "query": "Q4 Listing (Heroes in a Film)",
+      "before_dbhits": 120,
+      "after_dbhits": 75,
+      "dbhits_reduction_pct": 37.5,
+      "reduction_pct": 37.5,
+      "before_server_ms": 1,
+      "after_server_ms": 1,
+      "before_client_ms": 50.21,
+      "after_client_ms": 50.367,
+      "before_plan": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> Filter -> NodeByLabelScan",
+      "after_plan": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> NodeIndexSeek",
+      "before_explain_compact": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> Filter -> NodeByLabelScan",
+      "after_explain_compact": "ProduceResults -> Sort -> Projection -> Filter -> Expand(All) -> NodeIndexSeek"
+    },
+    {
+      "query": "Q5 Comparison (teammate counts)",
+      "before_dbhits": 87,
+      "after_dbhits": 46,
+      "dbhits_reduction_pct": 47.13,
+      "reduction_pct": 47.13,
+      "before_server_ms": 1,
+      "after_server_ms": 1,
+      "before_client_ms": 49.49,
+      "after_client_ms": 49.22,
+      "before_plan": "ProduceResults -> Sort -> EagerAggregation -> Filter -> Expand(All) -> Filter -> NodeByLabelScan",
+      "after_plan": "ProduceResults -> OrderedAggregation -> Filter -> Expand(All) -> NodeIndexSeek",
+      "before_explain_compact": "ProduceResults -> Sort -> EagerAggregation -> Filter -> Expand(All) -> Filter -> NodeByLabelScan",
+      "after_explain_compact": "ProduceResults -> OrderedAggregation -> Filter -> Expand(All) -> NodeIndexSeek"
+    }
+  ]
+}

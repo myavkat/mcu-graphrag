@@ -18,7 +18,7 @@
 // The `a.name < b.name` guard stores each conceptually-symmetric pair once.
 // ===========================================================================
 
-// --- Rule 1 (rule-based): TEAMMATE_OF — characters in the same organization --
+// --- Rule 1 (rule-based): TEAMMATE_OF - characters in the same organization --
 MATCH (a)-[:MEMBER_OF]->(o:Organization)<-[:MEMBER_OF]-(b)
 WHERE a.name < b.name
 WITH a, b, collect(DISTINCT o.name) AS teams
@@ -27,7 +27,7 @@ SET t.inferred = true,
     t.rule     = 'same_org',
     t.teams    = teams;
 
-// --- Rule 2 (rule-based): COSTAR_OF — characters appearing in the same work ---
+// --- Rule 2 (rule-based): COSTAR_OF - characters appearing in the same work ---
 // Film/Series are the leaf labels on the data nodes; `Work` exists only as an
 // abstract ontology class, so we match the concrete labels here.
 MATCH (a)-[:APPEARED_IN]->(w)<-[:APPEARED_IN]-(b)
@@ -43,7 +43,13 @@ SET c.inferred   = true,
 // Friend-of-a-friend: two characters that are not direct teammates but share a
 // common teammate (typically a person bridging two organizations) become allies.
 // This rule reads the TEAMMATE_OF edges Rule 1 created, so it only produces new
-// edges once Rule 1 has run — a genuine chained inference.
+// edges once Rule 1 has run - a genuine chained inference.
+// Rule 3 is a two-hop composition over TEAMMATE_OF, not a recursive transitive
+// closure: it captures pairs at distance 2, and does not add pairs that first
+// appear at distance 3 or more (63 non-direct pairs on the current graph). It
+// can also create ALLY_OF edges that include Villain or AIEntity nodes when
+// same_org membership links them to a shared teammate (for example Obadiah
+// Stane via Tony Stark); see report/report.tex for this rule-semantics caveat.
 MATCH (a)-[:TEAMMATE_OF]-(z)-[:TEAMMATE_OF]-(b)
 WHERE a.name < b.name
   AND NOT (a)-[:TEAMMATE_OF]-(b)

@@ -1,6 +1,6 @@
 # Wikidata Entity-Linking Ambiguity Report & Wikidata-Only Question Spec
 
-**Date:** 2026-12-18
+**Date:** 2026-12-18. Repository review date: 2026-12-21. The Wikidata snapshot was not refreshed during the review; all links and claims below are as of 2026-12-18.
 **Pipeline:** `wikidata/fetch_wikidata.py` (live `wbgetentities` verification + 16 live
 `https://query.wikidata.org/sparql` queries, cached raw in `wikidata/wikidata_cache.json`).
 **Link log:** `wikidata/wikidata_links.csv` (145 LPG node rows: **124 `linked`**,
@@ -34,7 +34,7 @@
 | 3 | `AIEntity` **Vision** and **White Vision** | Q24022584 Vision (MCU character); Q2307071 Vision (Marvel Comics character); Q162668 visual perception; Q7995506 White Vision (WWII pigeon) | **Vision → Q24022584; White Vision → Q24022584 (`linked_shared_qid`)** | No standalone Wikidata item for White Vision: enwiki "White Vision (Marvel Cinematic Universe)" redirects to Vision (MCU). Shared QID documented; do not add a uniqueness constraint on `wikidata_id` |
 | 4 | `Villain` **Loki** vs `Series` **Loki** | Q24046118 Loki (MCU character); Q1147326 Loki (Marvel Comics); Q133147 Loki (Norse god); Q64349029 Loki (TV series); Q2625182 Loki (2007 video game) | **Villain Loki → Q24046118; Series Loki → Q64349029** | Same `name` "Loki" on two labels (`Villain` vs `Series`); label-scoped `MATCH` in 05 writes different QIDs to each; both ambiguous candidates distinguished by description/P31/P1441 |
 | 5 | `Organization` **S.H.I.E.L.D.** | Q911971 S.H.I.E.L.D. (Marvel Comics agency); Q537911 Agents of S.H.I.E.L.D. (TV series); Q114795842 S.H.I.E.L.D. Crater Investigation Site; Q114785120 S.H.I.E.L.D. ad; Q30598680/Q28153714 comic series | **Q911971 (`linked_proxy`)** | No separate MCU agency item found; comics agency is the same concept; rejected the TV series, facilities and comic-series items |
-| 6 | `Organization` **Time Variance Authority** | Q141163284 Time Variance Authority (MCU) — **exists but has ZERO claims**; Q7805186 Time Variance Authority (comics org) — P31, P1080, P1441 Loki Q64349029, P571 1986, P646, P5905 | **Q7805186 (`linked_proxy`)** | MCU-specific item is an empty Wikidata stub; comics item supplies real properties and the Loki work link. Q141163284 recorded here as a Wikidata completeness gap |
+| 6 | `Organization` **Time Variance Authority** | Q141163284 Time Variance Authority (MCU)  -  **exists but has ZERO claims**; Q7805186 Time Variance Authority (comics org)  -  P31, P1080, P1441 Loki Q64349029, P571 1986, P646, P5905 | **Q7805186 (`linked_proxy`)** | MCU-specific item is an empty Wikidata stub; comics item supplies real properties and the Loki work link. Q141163284 recorded here as a Wikidata completeness gap |
 | 7 | `Villain` **Green Goblin** | Q63728971 Norman Osborn (2002–2007 Spider-Man film series character, Willem Dafoe); Q17090877 Norman Osborn (Marvel Comics); Q735721 Green Goblin alias; Q123037983 comics character | **Q63728971 (`linked_proxy`)** | No standalone No Way Home item; the Raimi-verse Norman Osborn returns in No Way Home as Green Goblin. Wikidata label is "Norman Osborn", not "Green Goblin" |
 | 8 | `Villain` **Cassandra Nova** | Q858901 Cassandra Nova (comic character) only; no MCU item found | **Q858901 (`linked_proxy`)** | Closest entity; MCU portrayal by Emma Corrin flagged in CSV |
 | 9 | `Weapon` **Mjolnir** and **Stormbreaker** | Q115826004 Mjolnir and Stormbreaker (combined MCU item, P31 fictional weapon/character); Q193813 Mjölnir (Norse mythology); Q1401384 Mjolnir (Marvel Comics, live label "Jonathan") | **Both → Q115826004 (`linked_shared_qid`)** | Wikidata has one combined item and enwiki "Mjolnir and Stormbreaker"; shared QID; sparse (P31 only) but real |
@@ -96,6 +96,12 @@ Other notable disambiguations recorded in `wikidata_links.csv`:
 
 These 7 rows are `unlinked` in `wikidata_links.csv` and receive no `wikidata_id` in 05.
 
+### 2.4 Added Wikidata-only organization nodes (21)
+
+`05_wikidata_enrichment.cypher` creates 21 new `:Organization` nodes from Wikidata distributor (P750) and production-company (P272) values. Together with the 138 linked LPG rows this gives 159 nodes carrying `wikidata_id` in the live graph. Two of the 21 added organizations, **Fórum Hungary (Q1005887)** and **The Walt Disney Company Iberia, S.L. (Q27902882)**, have no `wikidata_description` on live Wikidata; this is a minor data-completeness gap, not a link failure.
+
+**Mjolnir and Stormbreaker note:** both Weapon nodes link to the single combined item **Q115826004** ("Mjolnir and Stormbreaker", P31 only, sparse). `wikidata_id` is therefore not unique in the graph, and both nodes share the same sparse item record. Do not add a uniqueness constraint on `wikidata_id`.
+
 ## 3. Data anomalies and Wikidata gaps found during verification
 
 1. **Black Panther release-date discrepancy (Q23780734):** live Wikipedia gives US theatrical
@@ -130,9 +136,11 @@ These 7 rows are `unlinked` in `wikidata_links.csv` and receive no `wikidata_id`
 6. **Validation typo accepted:** Shawn Levy Q323076 live description "Canadian fimmaker"
    failed keyword matching; accepted via exact live label match "Shawn Levy". No other QID
    failed live verification (136/136 unique QIDs verified).
-7. **Wikidata timeline cutoff:** pipeline state reflects live Wikidata on 2026-12-18. Re-run
-   `python wikidata/fetch_wikidata.py --refresh` to refresh live claims/SPARQL cache (use
-   `--offline` to rebuild outputs from the cached SPARQL responses only).
+7. **Wikidata timeline cutoff:** pipeline state reflects live Wikidata on 2026-12-18. The
+   repository review on 2026-12-21 did not refresh Wikidata, so cite this snapshot as
+   "Wikidata as of 2026-12-18". Re-run `python wikidata/fetch_wikidata.py --refresh` to
+   refresh live claims/SPARQL cache (use `--offline` to rebuild outputs from the cached
+   SPARQL responses only).
 
 ---
 
@@ -142,7 +150,7 @@ These questions are answerable **only** from the Step 6 enrichment layer (node p
 `source: "wikidata"` relationships generated by `05_wikidata_enrichment.cypher`), not from
 the explicit 01 LPG properties. Answers must cite the Wikidata QID and property.
 
-### WQ1 — Music, box office, runtime and identifiers for *Avengers: Age of Ultron*
+### WQ1  -  Music, box office, runtime and identifiers for *Avengers: Age of Ultron*
 
 **Question:** "According to Wikidata, who composed the music for *Avengers: Age of Ultron*,
 what was its worldwide box office and runtime, what is its IMDb ID, and what publication date
@@ -166,7 +174,7 @@ returns `composer_wikidata = ["Brian Tyler", "Danny Elfman"]` (Wikidata **P86**)
 Attribution: "From Wikidata Q14171368 via properties P86, P2142, P2047, P345, P577
 (`wikidata_enriched = true`)." None of these fields exist in the explicit 01 LPG.
 
-### WQ2 — Which works does Wikidata say are distributed by Walt Disney Studios Motion Pictures?
+### WQ2  -  Which works does Wikidata say are distributed by Walt Disney Studios Motion Pictures?
 
 **Question:** "According to Wikidata, which works in the graph are distributed by Walt Disney
 Studios Motion Pictures (P750), and how many are there?"
@@ -192,7 +200,7 @@ Attribution: "From Wikidata P750 edges (`source: "wikidata"`) to Q1323594; note 
 from the explicit 01 `distributor` property (e.g. Phase 1 Paramount Pictures; *Fantastic Four:
 First Steps* has no Walt Disney P750 on Wikidata as of 2026-12-18, only Fórum Hungary)."
 
-### WQ3 — In which works does Wikidata place Ultron, and who portrays him?
+### WQ3  -  In which works does Wikidata place Ultron, and who portrays him?
 
 **Question:** "According to Wikidata, which MCU works feature Ultron (P1441 present in work),
 and who is listed as his performer (P175)?"
@@ -219,9 +227,14 @@ Q27101591 via P1441, P175, P170, P31; the `PRESENT_IN_WORK` edges carry
 
 ## 5. Maintenance checklist
 
-- `python wikidata/fetch_wikidata.py --refresh` — live re-verification of all 136 unique QIDs
+- `python wikidata/fetch_wikidata.py --refresh` - live re-verification of all 136 unique QIDs
   + 16 SPARQL queries; rewrites CSV, cache and 05.
-- `python scripts/validate_cypher.py` — must print `VALIDATION PASSED: 0 errors`
-  (verifies CSV/cache/05 consistency, ontology rules, 0 domain/range violations).
+- `scripts/validate_cypher.py` is referenced in earlier notes but is **not present** in this
+  repository. Validation evidence for the submitted graph is recorded in
+  `evaluation/neo4j_verification.json` (15/15 gold checks, 224 nodes, 1565 relationships),
+  `evaluation/ERROR_ANALYSIS.md` and `performance/indexing_results.json`. Add a validator
+  script before claiming a `VALIDATION PASSED` command here.
+- Check the two added organization nodes without `wikidata_description` (Q1005887 and
+  Q27902882) and the shared Mjolnir/Stormbreaker QID Q115826004 when refreshing.
 - For questions requiring Phase 6 precision, say "Wikidata as of 2026-12-18" and cite the QID
   + property; for unlinked nodes (7 listed above) state that no Wikidata item is linked.

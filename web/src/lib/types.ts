@@ -1,6 +1,6 @@
-export type EntityLabel = "Hero" | "Ally" | "Villain" | "AIEntity" | "Film" | "Series" | "Director" | "Organization" | "Weapon" | "InfinityStone" | "Relic" | "Location" | "Universe" | "Phase" | "Artifact";
+export type EntityLabel = "Hero" | "Ally" | "Villain" | "AIEntity" | "Film" | "Series" | "Director" | "Organization" | "Weapon" | "InfinityStone" | "Relic" | "Location" | "Universe" | "Phase";
 
-export const DOMAIN_LABELS: EntityLabel[] = ["Hero", "Ally", "Villain", "AIEntity", "Film", "Series", "Director", "Organization", "Weapon", "InfinityStone", "Relic", "Location", "Universe", "Phase", "Artifact"];
+export const DOMAIN_LABELS: EntityLabel[] = ["Hero", "Ally", "Villain", "AIEntity", "Film", "Series", "Director", "Organization", "Weapon", "InfinityStone", "Relic", "Location", "Universe", "Phase"];
 
 export const DEADPOOL_LABELS: EntityLabel[] = ['Film', 'Director'];
 
@@ -13,9 +13,19 @@ export function makeNodeSlug(label: string, name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+  const normalizedLabel = label.toLowerCase();
   // Disambiguate Thor (Hero) vs Thor (Film)
   if (base === 'thor') {
-    return label.toLowerCase() === 'film' ? 'thor-film' : 'thor-hero';
+    return normalizedLabel === 'film' ? 'thor-film' : 'thor-hero';
+  }
+  // Keep Loki (Villain) at "loki" for existing dossier/news links and suffix the Series.
+  if (base === 'loki' && normalizedLabel === 'series') {
+    return 'loki-series';
+  }
+  // Guardians of the Galaxy exists as both a Film and an Organization.
+  if (base === 'guardians-of-the-galaxy') {
+    if (normalizedLabel === 'film') return 'guardians-of-the-galaxy-film';
+    if (normalizedLabel === 'organization') return 'guardians-of-the-galaxy-org';
   }
   return base;
 }
@@ -37,6 +47,8 @@ export interface GraphEdge {
   target: string; // node slug
   type: string;
   inferred: boolean;
+  // Relationship provenance from r.source. Kept separate from the endpoint `source` slug.
+  provenance?: 'wikidata';
   properties: Record<string, string | number | boolean | string[] | null>;
 }
 

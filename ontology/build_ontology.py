@@ -17,7 +17,7 @@ Run:
     pip install -r requirements.txt
     # export your own credentials – DO NOT commit them
     export NEO4J_URI="neo4j+s://xxxx.databases.neo4j.io"
-    export NEO4J_USER="neo4j"
+    export NEO4J_USERNAME="neo4j"        # legacy fallback: NEO4J_USER
     export NEO4J_PASSWORD="********"
     export NEO4J_DATABASE="neo4j"
     python ontology/build_ontology.py                 # build .ttl + load
@@ -147,7 +147,7 @@ def load_into_neo4j() -> None:
         sys.exit(f"[err] Missing dependency: {exc}. Run `pip install -r requirements.txt`.")
 
     uri = os.environ.get("NEO4J_URI")
-    user = os.environ.get("NEO4J_USER", "neo4j")
+    user = os.environ.get("NEO4J_USERNAME") or os.environ.get("NEO4J_USER") or "neo4j"
     pwd = os.environ.get("NEO4J_PASSWORD")
     db = os.environ.get("NEO4J_DATABASE", "neo4j")
     if not uri or not pwd:

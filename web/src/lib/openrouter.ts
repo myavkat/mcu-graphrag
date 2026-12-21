@@ -12,6 +12,27 @@ const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENCODE_GO_ENDPOINT = 'https://opencode.ai/zen/go/v1/chat/completions';
 
 /**
+ * Exact domain relationship list used by the notebook. The shared config keeps
+ * the `DOMAIN_RELS` placeholder in `cypher_rules`; the prompt builder and the
+ * response cleaner resolve it to this list.
+ */
+export const DOMAIN_RELS =
+  'DIRECTED|APPEARED_IN|MEMBER_OF|ALLIED_WITH|WIELDS|CREATED|STOLE|FEATURED_IN|PARENT_OF|BROTHER_OF|' +
+  'FOUGHT|KILLED|MENTORED|VARIANT_OF|REBUILT_FROM|FROM_UNIVERSE|ORIGINATES_FROM|PART_OF_PHASE|' +
+  'SET_IN_UNIVERSE|SET_IN|TEAMMATE_OF|COSTAR_OF|ALLY_OF|PRESENT_IN_WORK|DISTRIBUTED_BY|PRODUCED_BY';
+
+const THINK_BLOCK_PATTERN = /<\s*think\s*>[\s\S]*?<\s*\/\s*think\s*>/gi;
+const FENCED_BLOCK_PATTERN = /```(?:cypher)?\s*([\s\S]*?)```/i;
+
+function resolveDomainRels(text: string): string {
+  return text.replace(/DOMAIN_RELS/g, DOMAIN_RELS);
+}
+
+function stripThinkBlocks(text: string): string {
+  return text.replace(THINK_BLOCK_PATTERN, '');
+}
+
+/**
  * Deterministic session header for stateless one-off queries. Every standalone
  * query shares this id so OpenCode Go routes it to the same warm
  * system-prompt + catalog prefix instead of a cold per-request shard.
@@ -95,7 +116,7 @@ The latest trusted mode marker selects CYPHER, CYPHER_RETRY or ANSWER.
 === GRAPH SCHEMA ===
 ${CHATBOT_CONFIG.schema}
 === MODE: CYPHER / CYPHER_RETRY ===
-${CHATBOT_CONFIG.cypher_rules}
+${resolveDomainRels(CHATBOT_CONFIG.cypher_rules)}
 For retries correct the previous query using the error feedback, preserving the original question.
 Resolve follow-up pronouns using previous conversation turns; rederive the answer from Neo4j.
 === MODE: ANSWER ===
@@ -182,10 +203,11 @@ export function appendAnswerRequest(
 }
 
 export function cleanCypherResponse(raw: string): string {
-  let text = raw.trim();
-  const fenced = text.match(/^```(?:cypher)?\s*\n?([\s\S]*?)\n?```$/i);
-  if (fenced) text = fenced[1].trim();
-  return text.replace(/;+\s*$/, '').trim();
+  const withoutThinking = stripThinkBlocks(raw);
+  const fenced = withoutThinking.match(FENCED_BLOCK_PATTERN);
+  const text = (fenced ? fenced[1] : withoutThinking).trim();
+  const withoutSemicolons = text.replace(/;+\s*$/, '').trim();
+  return resolveDomainRels(withoutSemicolons);
 }
 
 function getEnv(key: string): string {
@@ -322,7 +344,8 @@ export async function callOpenRouter(
       choices?: Array<{ message?: { content?: string } }>;
       usage?: RawUsage;
     };
-    const text = result?.choices?.[0]?.message?.content?.trim();
+    const rawText = result?.choices?.[0]?.message?.content;
+    const text = typeof rawText === 'string' ? stripThinkBlocks(rawText).trim() : '';
     if (!text) {
       throw new OpenRouterError('LLM provider returned an empty response.', 'EMPTY_RESPONSE');
     }

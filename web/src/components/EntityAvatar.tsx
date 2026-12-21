@@ -39,11 +39,14 @@ export const EntityAvatar: React.FC<EntityAvatarProps> = ({
   const iconSize = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-12 w-12' : 'h-6 w-6';
   const textSize = size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-3xl' : 'text-sm';
 
+  const isObjectLabel =
+    label === 'Weapon' || label === 'InfinityStone' || label === 'Relic';
+
   const palette = isDeadpool
     ? 'from-red-950 via-red-900/60 to-black text-red-300 border-red-500/50'
     : label === 'Villain'
       ? 'from-rose-950 via-slate-900 to-black text-rose-300 border-rose-500/40'
-      : label === 'Artifact'
+      : isObjectLabel
         ? 'from-amber-950 via-slate-900 to-black text-amber-300 border-amber-400/45'
         : label === 'Organization'
           ? 'from-cyan-950 via-slate-900 to-black text-cyan-300 border-cyan-400/40'
@@ -62,7 +65,6 @@ export const EntityAvatar: React.FC<EntityAvatarProps> = ({
       case 'Weapon':
       case 'InfinityStone':
       case 'Relic':
-      case 'Artifact':
         return <Sparkles className={`${iconSize} opacity-45`} />;
       case 'Film':
         return <Film className={`${iconSize} opacity-50`} />;

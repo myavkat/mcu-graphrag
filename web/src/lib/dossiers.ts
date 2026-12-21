@@ -67,12 +67,12 @@ export const ALL_NODES: StaticNodeEntry[] = [
   { slug: 'howling-commandos', name: 'Howling Commandos', label: 'Organization', properties: { name: 'Howling Commandos', type: 'Military Unit' } },
   { slug: 'chitauri', name: 'Chitauri', label: 'Organization', properties: { name: 'Chitauri', type: 'Extraterrestrial Army' } },
 
-  // Artifacts (5 - S.H.I.E.L.D. Blue)
-  { slug: 'arc-reactor', name: 'Arc Reactor', label: 'Artifact', properties: { name: 'Arc Reactor', type: 'Power Generator' } },
-  { slug: 'mjolnir', name: 'Mjolnir', label: 'Artifact', properties: { name: 'Mjolnir', type: 'Hammer' } },
-  { slug: 'tesseract', name: 'Tesseract', label: 'Artifact', properties: { name: 'Tesseract', type: 'Cosmic Artifact' } },
-  { slug: 'vibranium-shield', name: 'Vibranium Shield', label: 'Artifact', properties: { name: 'Vibranium Shield', type: 'Shield' } },
-  { slug: 'loki-s-scepter', name: "Loki's Scepter", label: 'Artifact', properties: { name: "Loki's Scepter", type: 'Weapon' } },
+  // Objects (5 - S.H.I.E.L.D. Blue)
+  { slug: 'arc-reactor', name: 'Arc Reactor', label: 'Relic', properties: { name: 'Arc Reactor', type: 'Power Generator' } },
+  { slug: 'mjolnir', name: 'Mjolnir', label: 'Weapon', properties: { name: 'Mjolnir', type: 'Hammer' } },
+  { slug: 'tesseract', name: 'Tesseract', label: 'InfinityStone', properties: { name: 'Tesseract', type: 'Infinity Stone' } },
+  { slug: 'vibranium-shield', name: 'Vibranium Shield', label: 'Weapon', properties: { name: 'Vibranium Shield', type: 'Shield' } },
+  { slug: 'loki-s-scepter', name: "Loki's Scepter", label: 'InfinityStone', properties: { name: "Loki's Scepter", type: 'Weapon' } },
 ];
 
 export const NODE_BY_SLUG = new Map<string, StaticNodeEntry>(
@@ -360,7 +360,6 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
     Ally: 'ACTIVE // ALLIED',
     Villain: 'HOSTILE // FLAGGED',
     Organization: 'MONITORED // ENTITY',
-    Artifact: 'CATALOGED // 0-8-4',
     Film: 'CORRUPTED',
     Director: 'CORRUPTED',
     AIEntity: 'CATALOGED // ARCHIVE',

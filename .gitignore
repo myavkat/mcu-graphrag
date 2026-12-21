@@ -19,3 +19,4 @@ Thumbs.db
 *.toc
 *.xdv
 .venv_tmp/
+dist/

@@ -1,87 +1,67 @@
-# My Part — Task 5: Performance Optimization (MCU Phases 1–6)
+# My Part: Task 5, Performance Optimization (MCU Phases 1-6)
 
-Now that the graph is large (181 data nodes, 1565 relationships after Task 2),
-two optimizations are applied and measured **before vs after** with concrete
-numbers, as required: (A) indexing and (B) schema pruning.
+The graph has 181 data nodes, 224 total nodes and 1565 relationships after Task 2. Two optimizations were measured before and after with concrete numbers: (A) indexing and (B) schema pruning.
 
 Reproduce with:
+
 ```bash
-python performance/measure_indexing.py        # A — indexing (PROFILE db hits + time)
-python performance/measure_schema_pruning.py  # B — schema pruning (token cost; +time with an API key)
+python performance/measure_indexing.py
+python performance/measure_schema_pruning.py
 ```
+
+Evidence files: `performance/indexing_results.json`, `performance/indexing_results.md`, `performance/schema_pruning_results.json` and `performance/schema_pruning_results.md`.
 
 ## A. Indexing
 
-Every Text2Cypher query resolves its anchor entities by `name`
-(`MATCH (h:Hero {name:'Tony Stark'}) ...`). Without an index that is a
-`NodeByLabelScan` + property filter; a **RANGE index on `(label, name)`** turns it
-into a `NodeIndexSeek`. Indexes created: `cypher/06_indexes.cypher`
-(14 range indexes, one `name` index per domain label).
+Every Text2Cypher query resolves anchor entities by `name` (`MATCH (h:Hero {name:'Tony Stark'}) ...`). Without an index this is a `NodeByLabelScan` with a property filter. A RANGE index on `(label, name)` turns it into a `NodeIndexSeek` or `MultiNodeIndexSeek`. The 14 indexes are in `cypher/06_indexes.cypher`, one per domain label.
 
-**Method.** `PROFILE` each query, 5 runs, report db hits and min server time,
-with the `name` indexes dropped (before) and created (after). One representative
-query per question type.
+**Method.** `performance/measure_indexing.py` runs `EXPLAIN` for the plan and `PROFILE` for db hits and time. Each query runs 2 warm-up runs and 7 measured runs per state; the table shows median db hits and median server time. The before state has no `:Label(name)` RANGE indexes. The after state has 14 online RANGE indexes. Q3 uses an explicit `shortestPath` over the 26 domain relationship types and never traverses `INSTANCE_OF` or other ontology edges. Q5 is the Comparison query for teammate counts.
 
-| Query (question type) | db hits before | db hits after | Δ | plan before → after |
-|---|---:|---:|---:|---|
-| Q1 entity lookup — Hero by name | 48 | **3** | **−93.8%** | LabelScan → IndexSeek |
-| Q2 relationship — Hero `-WIELDS->` Weapon | 36 | **8** | **−77.8%** | LabelScan → IndexSeek |
-| Q4 listing — heroes in a Film | 120 | **75** | **−37.5%** | LabelScan → IndexSeek |
-| Q3 path-finding — `(:Hero)-[*1..4]-(:Villain)` | 927 063 | 926 983 | −0.0% | anchors: Scan → Seek |
+| Query (question type) | db hits before | db hits after | reduction | server ms before | server ms after | plan change |
+|---|---:|---:|---:|---:|---:|---|
+| Q1 Entity information: Hero lookup by name | 48 | 3 | 93.8% | 1.000 | 1.000 | NodeByLabelScan -> NodeIndexSeek |
+| Q2 Relationship: Hero -WIELDS-> Weapon | 33 | 12 | 63.6% | 1.000 | 1.000 | NodeByLabelScan -> NodeIndexSeek |
+| Q3 Path-finding: Mjolnir to Wade Wilson, 4 hops | 129 | 71 | 45.0% | 1.000 | 1.000 | two NodeByLabelScan anchors -> MultiNodeIndexSeek |
+| Q4 Listing: Heroes in a Film | 120 | 75 | 37.5% | 1.000 | 1.000 | NodeByLabelScan -> NodeIndexSeek |
+| Q5 Comparison: teammate counts | 87 | 46 | 47.1% | 1.000 | 1.000 | NodeByLabelScan -> NodeIndexSeek |
 
-**Reading.** For the dominant pattern — anchored entity resolution, run on *every*
-question — indexing removes **78–94%** of the db hits by replacing the label scan
-with an index seek. On 181 nodes the absolute wall-clock is already a few ms, so
-db hits (the cost metric `EXPLAIN`/`PROFILE` exposes) is the honest measure; the
-gap widens as the graph grows. Q3 shows the limit of indexing: the index converts
-the two anchor lookups to seeks, but the `[*1..4]` variable-length expansion
-dominates the cost — that is controlled by bounding the path length (≤5, enforced
-in the chatbot), not by indexing.
+**Reading.** All five after plans use an index seek. db hits fall by 37.5% to 93.8% (average 57.4% across the five queries). Server time is 1 ms in both states on 181 data nodes (Aura reports integer ms), so db hits are the useful cost metric from `EXPLAIN`/`PROFILE`. Client wall time is 48-51 ms and is dominated by the Aura network round trip; it is recorded in the JSON evidence. Q3 still pays for the shortest-path expansion, but its corrected query resolves both anchors by index seek and avoids ontology edges.
 
-## B. Schema Pruning
+## B. Schema pruning
 
-A naive Text2Cypher prompt injects the **full** graph schema (all 14 labels +
-their properties, all 26 relationship types with domain/range, and the full
-181-entry entity catalog). Schema pruning injects **only the schema elements
-relevant to the question**.
+A naive Text2Cypher prompt injects the full graph schema (all 14 labels and properties, all 26 relationship types with domain/range, and the full 181-entry entity catalog). The pruning script compares the full block with three pruned variants:
 
-**Method.** `performance/measure_schema_pruning.py` introspects the live schema,
-builds the full block and a per-question pruned block, and counts tokens with
-`tiktoken` (`cl100k_base`). Response time is measured too when an `OPENROUTER_API_KEY`
-is provided (it requires a live LLM call); the token cost below is fully
-deterministic and needs no key.
+- label-pruned: only labels, properties and relationship types relevant to the question, with catalog entries filtered by those labels;
+- catalog-pruned (notebook `pick_entities`): full schema with the catalog reduced to entities mentioned in the question;
+- combined: relevant labels/properties/relationships plus the `pick_entities` catalog.
 
-**Full schema = 3379 tokens.** Pruned, per question type:
+**Method.** `performance/measure_schema_pruning.py` introspects the live schema, renders each schema block, and counts tokens with tiktoken `cl100k_base`. The catalog selection mirrors `pick_entities` in `chatbot/colab_simple.py` (name/alias/real_name match plus capitalized leftover words). The two earlier hardcoded cases are corrected: Q3 uses the verified 4-hop Eye of Agamotto to Jon Favreau path schema, and Q5 uses the `Character` label expanded to Hero, Ally, Villain and AIEntity because `TEAMMATE_OF` connects all character labels.
 
-| Question type | example question | full tok | pruned tok | saved |
-|---|---|---:|---:|---:|
-| Entity info | "What is Tony Stark's alias?" | 3379 | **361** | −89.3% |
-| Relationship | "Which weapon does Thor wield?" | 3379 | **486** | −85.6% |
-| Path-finding | "How is Tony Stark connected to Thanos?" | 3379 | **730** | −78.4% |
-| Listing | "List the heroes who are members of the Avengers." | 3379 | **852** | −74.8% |
-| Comparison | "Who has more teammates, Tony Stark or Steve Rogers?" | 3379 | **374** | −88.9% |
-| **Average** | | **3379** | **560** | **−83.4%** |
+**Full schema = 3379 tokens** (14 labels, 26 relationship types, 181 catalog entries).
 
-**Reading.** Pruning removes on average **83%** of the schema tokens sent on every
-Text2Cypher call (3379 → 560). Because input-token volume is the main driver of
-both API cost and prompt-processing latency, this is a direct, per-request saving;
-the entity catalog (181 entries) is the largest chunk, and most questions touch
-only 1–2 labels, so pruning it away is where most of the saving comes from.
+| Question type | Example question | full tok | label-pruned tok | catalog-pruned tok (`pick_entities`) | combined tok | combined saved |
+|---|---|---:|---:|---:|---:|---:|
+| Entity information | "What is Tony Stark's alias?" | 3379 | 361 | 1254 | 129 | 96.2% |
+| Relationship | "Which weapon does Thor wield?" | 3379 | 486 | 1262 | 204 | 94.0% |
+| Path-finding | "How is the Eye of Agamotto connected to Jon Favreau?" | 3379 | 949 | 1269 | 319 | 90.6% |
+| Listing | "List the heroes who are members of the Avengers." | 3379 | 852 | 1264 | 236 | 93.0% |
+| Comparison | "Who has more teammates, Tony Stark or Steve Rogers?" | 3379 | 1207 | 1264 | 401 | 88.1% |
+| **Average** | | **3379** | **771** | **1263** | **258** | **92.4%** |
 
-### Response time (optional, needs an LLM key)
+**Reading.** Label pruning alone saves 77.2% on average (3379 to 771 tokens). The notebook's `pick_entities` catalog pruning with the full schema saves 62.6% on average (3379 to 1263 tokens). Combining both saves 92.4% on average (3379 to 258 tokens). The path-finding and comparison rows use the corrected, larger relevant schema sets, so their label-pruned counts are higher than in the earlier notes while the catalog-pruned counts stay similar across types.
 
-`measure_schema_pruning.py` prints two extra columns (full-schema ms vs
-pruned-schema ms) when run as:
+### Response time (optional, requires an LLM key)
+
+`performance/measure_schema_pruning.py` measures full-schema versus combined-pruned response time only when `OPENROUTER_API_KEY` is set:
+
 ```bash
-OPENROUTER_API_KEY=sk-... python performance/measure_schema_pruning.py
+OPENROUTER_API_KEY=... python performance/measure_schema_pruning.py
 ```
-Not run here because no key is stored in the repo. Expected: the pruned prompt is
-faster, roughly in proportion to the token reduction (fewer prompt tokens → lower
-time-to-first-token), on top of the fixed-cost LLM call.
+
+Response time was not measured in this review because no OpenRouter API key is stored in the repository or environment. The saved evidence sets `llm_response_time.measured = false` and records the exact re-run command. Token cost is complete and deterministic without a key.
 
 ## Status
 
-- Indexing: **done & verified** — 14 range indexes created on the Aura instance;
-  before/after PROFILE numbers above are from a live run.
-- Schema pruning: **token cost done & verified** (83.4% average reduction);
-  response-time column runs once an OpenRouter key is supplied.
+- Indexing: measured and saved from live Neo4j (`performance/indexing_results.*`); 14 RANGE indexes online after the run.
+- Schema pruning token cost: measured and saved (`performance/schema_pruning_results.*`); average 3379 to 258 tokens combined (92.4% saved).
+- Schema-pruning response time: skipped, pending an OpenRouter API key re-run.

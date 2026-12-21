@@ -308,7 +308,9 @@ function getNodeRingClass(label: EntityLabel, isDeadpool: boolean): string {
       return 'border-teal-400 shadow-[0_0_18px_rgba(45,212,191,0.45)]';
     case 'Villain':
       return 'border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)]';
-    case 'Artifact':
+    case 'Weapon':
+    case 'InfinityStone':
+    case 'Relic':
       return 'border-amber-400 shadow-[0_0_22px_rgba(245,158,11,0.55)]';
     case 'Organization':
       return 'border-cyan-400 shadow-[0_0_18px_rgba(34,211,238,0.45)]';

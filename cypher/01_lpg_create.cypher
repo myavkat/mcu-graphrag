@@ -697,7 +697,9 @@ CREATE (johnny_storm)-[:FROM_UNIVERSE {provenance: "explicit"}]->(earth_828)
 CREATE (ben_grimm)-[:FROM_UNIVERSE {provenance: "explicit"}]->(earth_828);
 
 // ===========================================================================
-// Single Cypher statement (same pattern as Assignment 4): every CREATE shares one
-// variable scope so relationship CREATEs bind the nodes declared above.
-// End of explicit LPG. Run 02_ontology_cypher_export.cypher next.
+// Single Cypher statement: every CREATE shares one variable scope so
+// relationship CREATEs bind the nodes declared above (160 explicit nodes, 449
+// explicit relationships).
+// End of explicit LPG. Run 05_wikidata_enrichment.cypher next, then
+// ontology/build_ontology.py and 02_instance_of.cypher.
 // ===========================================================================

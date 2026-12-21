@@ -1,0 +1,133 @@
+{
+  "generated_utc": "2026-12-21T04:41:34.491629+00:00",
+  "encoding": "cl100k_base (tiktoken)",
+  "catalog_entries": 181,
+  "full_schema_tokens": 3379,
+  "full_catalog_entries": 181,
+  "rows": [
+    {
+      "type": "Entity information",
+      "question": "What is Tony Stark's alias?",
+      "labels": [
+        "Hero"
+      ],
+      "rels": [],
+      "picked_entities": [
+        "Tony Stark"
+      ],
+      "full_tokens": 3379,
+      "label_pruned_tokens": 361,
+      "label_saved_pct": 89.32,
+      "catalog_pruned_tokens": 1254,
+      "catalog_saved_pct": 62.89,
+      "combined_tokens": 129,
+      "combined_saved_pct": 96.18
+    },
+    {
+      "type": "Relationship",
+      "question": "Which weapon does Thor wield?",
+      "labels": [
+        "Hero",
+        "Weapon"
+      ],
+      "rels": [
+        "WIELDS"
+      ],
+      "picked_entities": [
+        "Thor",
+        "Thor"
+      ],
+      "full_tokens": 3379,
+      "label_pruned_tokens": 486,
+      "label_saved_pct": 85.62,
+      "catalog_pruned_tokens": 1262,
+      "catalog_saved_pct": 62.65,
+      "combined_tokens": 204,
+      "combined_saved_pct": 93.96
+    },
+    {
+      "type": "Path-finding",
+      "question": "How is the Eye of Agamotto connected to Jon Favreau?",
+      "labels": [
+        "Director",
+        "Film",
+        "InfinityStone",
+        "Universe"
+      ],
+      "rels": [
+        "FEATURED_IN",
+        "SET_IN_UNIVERSE",
+        "DIRECTED"
+      ],
+      "picked_entities": [
+        "Eye of Agamotto",
+        "Jon Favreau"
+      ],
+      "full_tokens": 3379,
+      "label_pruned_tokens": 949,
+      "label_saved_pct": 71.91,
+      "catalog_pruned_tokens": 1269,
+      "catalog_saved_pct": 62.44,
+      "combined_tokens": 319,
+      "combined_saved_pct": 90.56
+    },
+    {
+      "type": "Listing",
+      "question": "List the heroes who are members of the Avengers.",
+      "labels": [
+        "Hero",
+        "Organization"
+      ],
+      "rels": [
+        "MEMBER_OF"
+      ],
+      "picked_entities": [
+        "Avengers",
+        "The Avengers"
+      ],
+      "full_tokens": 3379,
+      "label_pruned_tokens": 852,
+      "label_saved_pct": 74.79,
+      "catalog_pruned_tokens": 1264,
+      "catalog_saved_pct": 62.59,
+      "combined_tokens": 236,
+      "combined_saved_pct": 93.02
+    },
+    {
+      "type": "Comparison",
+      "question": "Who has more teammates, Tony Stark or Steve Rogers?",
+      "labels": [
+        "AIEntity",
+        "Ally",
+        "Hero",
+        "Villain"
+      ],
+      "rels": [
+        "TEAMMATE_OF"
+      ],
+      "picked_entities": [
+        "Steve Rogers",
+        "Tony Stark"
+      ],
+      "full_tokens": 3379,
+      "label_pruned_tokens": 1207,
+      "label_saved_pct": 64.28,
+      "catalog_pruned_tokens": 1264,
+      "catalog_saved_pct": 62.59,
+      "combined_tokens": 401,
+      "combined_saved_pct": 88.13
+    }
+  ],
+  "averages": {
+    "full_tokens": 3379,
+    "label_pruned_tokens": 771,
+    "catalog_pruned_tokens": 1263,
+    "combined_tokens": 258,
+    "combined_saved_pct": 92.37
+  },
+  "llm_response_time": {
+    "measured": false,
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "note": "Skipped: no OPENROUTER_API_KEY in environment or .env. Re-run `OPENROUTER_API_KEY=... python performance/measure_schema_pruning.py` to measure full-schema vs pruned-schema response time."
+  }
+}

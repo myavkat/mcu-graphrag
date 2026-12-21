@@ -529,6 +529,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
           target: eNode.slug,
           type: rType,
           inferred,
+          provenance: rProps.source === 'wikidata' ? 'wikidata' : undefined,
           properties: rProps as GraphEdge['properties'],
         });
       }
@@ -568,6 +569,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
           target: eNode.slug,
           type: rType,
           inferred,
+          provenance: rProps.source === 'wikidata' ? 'wikidata' : undefined,
           properties: rProps as GraphEdge['properties'],
         });
       }
@@ -722,6 +724,7 @@ export async function fetchFullGraphFromNeo4j(): Promise<GraphData> {
         target: eNode.slug,
         type: rType,
         inferred: Boolean(rProps.inferred),
+        provenance: rProps.source === 'wikidata' ? 'wikidata' : undefined,
         properties: rProps as GraphEdge['properties'],
       });
     }

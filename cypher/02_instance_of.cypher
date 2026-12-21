@@ -3,7 +3,10 @@
 // Step 2: Connect every LPG node to its ontology Class node (INSTANCE_OF)
 // ---------------------------------------------------------------------------
 // Prerequisites:
-//   * cypher/01_lpg_create.cypher has been run (the Phases 1-6 LPG, 181 nodes).
+//   * cypher/01_lpg_create.cypher has been run (160 explicit nodes).
+//   * cypher/05_wikidata_enrichment.cypher has been run (adds 21 Organization
+//     nodes and 319 source:"wikidata" edges, for 181 data nodes and 768
+//     explicit plus Wikidata relationships).
 //   * ontology/build_ontology.py has loaded mcu_ontology.ttl via rdflib-neo4j.
 //     With HANDLE_VOCAB_URI_STRATEGY.IGNORE the ontology is stored as:
 //       - class nodes    (:Resource:Class {uri})     e.g. .../ontology#Hero
