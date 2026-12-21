@@ -97,26 +97,16 @@ const TOOL_STATUSES: readonly ToolCallStep['status'][] = [
 ];
 
 const STARTER_PROMPTS = [
-  {
-    tag: 'EXPLICIT',
-    question: 'Who plays Thor, and what does Thor wield?',
-    accent: 'border-sky-400/35 text-sky-200 hover:border-sky-300',
-  },
-  {
-    tag: 'INFERRED',
-    question: 'Were Tony Stark and Thor teammates?',
-    accent: 'border-amber-400/35 text-amber-200 hover:border-amber-300',
-  },
-  {
-    tag: 'PATH-FINDING',
-    question: 'How is Howard Stark connected to the Avengers?',
-    accent: 'border-emerald-400/35 text-emerald-200 hover:border-emerald-300',
-  },
-  {
-    tag: 'TEMPAD LEAK',
-    question: 'Who directed Iron Man and The Avengers?',
-    accent: 'border-red-400/40 text-red-200 hover:border-red-300',
-  },
+  { tag: 'ENTITY INFORMATION', question: 'How long is Avengers: Endgame?',
+    accent: 'border-sky-400/35 text-sky-200 hover:border-sky-300' },
+  { tag: 'RELATIONSHIP', question: 'Were Tony Stark and Thor teammates?',
+    accent: 'border-amber-400/35 text-amber-200 hover:border-amber-300' },
+  { tag: 'PATH-FINDING', question: 'How is the Eye of Agamotto connected to Jon Favreau?',
+    accent: 'border-emerald-400/35 text-emerald-200 hover:border-emerald-300' },
+  { tag: 'LISTING', question: 'Which movies and TV shows feature Ultron?',
+    accent: 'border-cyan-400/35 text-cyan-200 hover:border-cyan-300' },
+  { tag: 'COMPARISON', question: 'Who has more teammates, Tony Stark or Steve Rogers?',
+    accent: 'border-violet-400/35 text-violet-200 hover:border-violet-300' },
 ];
 
 const TOKEN_FORMAT = new Intl.NumberFormat('en-US');

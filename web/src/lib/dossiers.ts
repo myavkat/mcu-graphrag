@@ -296,7 +296,7 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
   const custom = CUSTOM_SUMMARIES[entry.slug];
   const isDeadpool = isDeadpoolLabel(entry.label);
   const idx = Math.max(1, ALL_NODES.findIndex((n) => n.slug === entry.slug) + 1);
-  const prefix = isDeadpool ? 'DP-4THW' : 'SHD-P1';
+  const prefix = isDeadpool ? 'DP-4THW' : 'SHD-MCU';
   const fileCode = `${prefix}-${String(idx).padStart(3, '0')}-${entry.label.slice(0, 3).toUpperCase()}`;
 
   if (custom) {
@@ -314,7 +314,7 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
   }
 
   if (entry.label === 'Film') {
-    const year = entry.properties.release_year ?? 'Phase 1';
+    const year = entry.properties.release_year ?? 'year unavailable';
     const dist = entry.properties.distributor ?? 'Unknown Studio';
     return {
       slug: entry.slug,
@@ -323,11 +323,11 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
       statusBadge: `RELEASED ${year}`,
       clearance: '4TH WALL BREACH // W. WILSON',
       division: 'EARTH-1218 BOX OFFICE ARCHIVE',
-      summary: `Wait a second—why is a literal motion picture sitting inside Nick Fury's top-secret spy database?! "${entry.name}" (${year}), distributed by ${dist}, is a Phase One Marvel Cinematic Universe theatrical release that leaked straight through a busted TemPad.`,
+      summary: `Wait a second—why is a literal motion picture sitting inside Nick Fury's top-secret spy database?! "${entry.name}" (${year}), distributed by ${dist}, is a theatrical release in the curated MCU graph that leaked straight through a busted TemPad.`,
       tacticalNotes: [
         `US theatrical release date logged as ${entry.properties.us_release_date ?? 'N/A'}.`,
         `Distributed by ${dist} in the real world (Earth-1218).`,
-        'All cast appearances and featured artifacts below are linked directly from the Neo4j Phase 1 Knowledge Graph.',
+        'All cast appearances and featured artifacts below are linked directly from the Neo4j MCU Phases 1-6 Knowledge Graph.',
       ],
       deadpoolWarning:
         'Note from Wade: "You are welcome, nerd. Fury hates it when I drop IMDb trivia into his Helicarrier server."',
@@ -344,7 +344,7 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
       division: 'MOTION PICTURE PRODUCTION',
       summary: `Real-world filmmaker ${entry.name}—completely invisible to S.H.I.E.L.D. satellites because they literally sit behind the camera calling "Action!" Injected into this intelligence graph via an unauthorized TemPad data packet.`,
       tacticalNotes: [
-        'Connected to MCU Phase 1 theatrical releases via DIRECTED relationships in Neo4j.',
+        'Connected to MCU theatrical releases via DIRECTED relationships in Neo4j.',
         'Not an in-universe combatant, though arguably controls everyone else on this screen.',
       ],
       deadpoolWarning:
@@ -379,7 +379,7 @@ export function getDossierProfile(entry: StaticNodeEntry): DossierProfile {
     statusBadge: statusMap[entry.label],
     clearance: entry.label === 'Villain' ? 'LEVEL 8 // THREAT MATRIX' : 'LEVEL 7 // ARCHIVE',
     division: roleStr.toUpperCase(),
-    summary: `S.H.I.E.L.D. Phase 1 intelligence record for ${entry.name} (${roleStr}).${originStr} Cross-referenced across active Avengers Initiative operations, incident reports, and Neo4j relationship telemetry.`,
+    summary: `S.H.I.E.L.D. MCU intelligence record for ${entry.name} (${roleStr}).${originStr} Cross-referenced across active Avengers Initiative operations, incident reports, and Neo4j relationship telemetry.`,
     tacticalNotes: [
       `Primary classification: ${entry.label} (${roleStr}).`,
       'All linked personnel, organizations, artifacts, and incidents are pulled live from the S.H.I.E.L.D. Neo4j graph.',

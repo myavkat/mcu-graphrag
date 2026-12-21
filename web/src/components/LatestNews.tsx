@@ -13,6 +13,7 @@ import type { NewsItem } from '../lib/types';
 import { soundEngine } from '../lib/sound';
 
 interface LatestNewsProps {
+  fullGraphNodeCount: number | null;
   onOpenDossier: (slug: string) => void;
   onRunQuery: (question: string) => void;
   onLoadFullGraph: () => void;
@@ -94,6 +95,7 @@ const NewsImage: React.FC<{ item: NewsItem; tall?: boolean }> = ({
 };
 
 export const LatestNews: React.FC<LatestNewsProps> = ({
+  fullGraphNodeCount,
   onOpenDossier,
   onRunQuery,
   onLoadFullGraph,
@@ -132,7 +134,7 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
               <span className="hidden xl:inline">LATEST S.H.I.E.L.D. INTEL DISPATCHES</span>
             </h2>
             <p className="hidden xl:block font-mono-tech text-[10px] tracking-[0.15em] text-sky-400/70 uppercase">
-              PHASE 1 GLOBAL THREAT &amp; INCIDENT FEED
+              PHASE 1 INCIDENT ARCHIVE
             </p>
           </div>
         </div>
@@ -147,8 +149,8 @@ export const LatestNews: React.FC<LatestNewsProps> = ({
           className="flex h-9 shrink-0 items-center gap-1.5 border border-sky-400/40 bg-sky-500/15 px-2.5 py-0 font-mono-tech text-[10px] tracking-[0.16em] text-sky-200 uppercase transition hover:border-sky-300 hover:bg-sky-500/25 sm:px-3 cursor-pointer hud-chamfer-sm"
         >
           <Network className="h-3.5 w-3.5" />
-          <span className="xl:hidden">45-NODE GRAPH</span>
-          <span className="hidden xl:inline">EXPLORE 45-NODE GRAPH</span>
+          <span className="xl:hidden">{fullGraphNodeCount === null ? 'FULL GRAPH' : `${fullGraphNodeCount}-NODE GRAPH`}</span>
+          <span className="hidden xl:inline">{fullGraphNodeCount === null ? 'EXPLORE FULL GRAPH' : `EXPLORE ${fullGraphNodeCount}-NODE GRAPH`}</span>
         </button>
       </div>
 

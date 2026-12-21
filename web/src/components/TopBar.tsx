@@ -177,7 +177,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               S.H.I.E.L.D.<span className="hidden md:inline"> DATABASE</span>
             </h1>
             <span className="hidden lg:inline-block shrink-0 rounded-sm border border-sky-400/35 bg-sky-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] tracking-[0.15em] text-sky-300">
-              PHASE 1 // NEO4J GRAPHRAG
+              PHASES 1-6 // NEO4J GRAPHRAG
             </span>
           </div>
           <p className="hidden xl:block truncate font-mono-tech text-[10px] tracking-[0.18em] text-sky-400/70 uppercase">

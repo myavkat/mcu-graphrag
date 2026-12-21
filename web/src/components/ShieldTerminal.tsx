@@ -20,6 +20,8 @@ export const ShieldTerminal: React.FC = () => {
 
   const [rightView, setRightView] = useState<'news' | 'graph'>('news');
   const [activeGraph, setActiveGraph] = useState<GraphData | null>(null);
+  const [fullGraphNodeCount, setFullGraphNodeCount] = useState<number | null>(null);
+  const fullGraphRequest = useRef<Promise<GraphData> | null>(null);
   const [activeDossierSlug, setActiveDossierSlug] = useState<string | null>(null);
 
   // Every query surface (in-panel chat, starter prompts, news CTA, dossier CTA)
@@ -82,19 +84,39 @@ export const ShieldTerminal: React.FC = () => {
     setShowIntro(true);
   };
 
+  const loadFullGraph = useCallback(() => {
+    if (!fullGraphRequest.current) {
+      fullGraphRequest.current = fetch('/api/graph').then(async (res) => {
+        if (!res.ok) throw new Error('Graph unavailable');
+        return await res.json() as GraphData;
+      }).catch((error) => {
+        fullGraphRequest.current = null;
+        throw error;
+      });
+    }
+    return fullGraphRequest.current;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    loadFullGraph().then((data) => {
+      if (active) setFullGraphNodeCount(data.nodes.length);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [loadFullGraph]);
+
   const handleLoadFullGraph = useCallback(async () => {
     try {
-      const res = await fetch('/api/graph');
-      if (!res.ok) return;
-      const data = (await res.json()) as GraphData;
+      const data = await loadFullGraph();
       if (data.nodes && data.nodes.length > 0) {
+        setFullGraphNodeCount(data.nodes.length);
         setActiveGraph(data);
         setRightView('graph');
       }
     } catch {
       // Ignore network hiccup
     }
-  }, []);
+  }, [loadFullGraph]);
 
   const submitQuestion = useCallback((question: string) => {
     assistantRef.current?.submitQuestion(question);
@@ -138,27 +160,6 @@ export const ShieldTerminal: React.FC = () => {
           Mobile (< lg): NO News section — Graph stacks ON TOP of Chat when active; fits 100dvh with zero page scroll
           Focus Mode: chat is hidden (never unmounted) and the graph takes all 12 cols / full mobile height */}
       <main className="relative z-10 flex flex-1 min-h-0 flex-col overflow-hidden md:grid md:grid-cols-12">
-        {/* Mobile-only top-stacked Graph View (appears on top of chat when a query returns a graph) */}
-        {rightView === 'graph' && activeGraph && (
-          <div
-            className={
-              isGraphExpanded
-                ? 'flex h-full min-h-0 w-full flex-1 overflow-hidden md:hidden'
-                : 'h-[44%] shrink-0 overflow-hidden border-b border-sky-400/30 md:hidden'
-            }
-          >
-            <GraphCanvas
-              graph={activeGraph}
-              onSelectNode={(slug) => setActiveDossierSlug(slug)}
-              onBackToNews={handleBackToNews}
-              onLoadFullGraph={handleLoadFullGraph}
-              isMobileCompact
-              isGraphExpanded={isGraphExpanded}
-              onToggleExpand={handleToggleGraphExpanded}
-            />
-          </div>
-        )}
-
         {/* Left Pane on desktop / Full or Bottom Pane on mobile: Knowledge Assistant.
             `hidden` (not conditional rendering) preserves chat messages, in-flight SSE
             streams and the transcript scroll position across a focus toggle. */}
@@ -168,7 +169,7 @@ export const ShieldTerminal: React.FC = () => {
           className={
             isGraphExpanded
               ? 'hidden'
-              : 'flex-1 min-h-0 overflow-hidden md:col-span-6 md:h-full lg:col-span-5'
+              : 'order-2 flex-1 min-h-0 overflow-hidden md:order-1 md:col-span-6 md:h-full lg:col-span-5'
           }
         >
           <KnowledgeAssistant
@@ -183,13 +184,16 @@ export const ShieldTerminal: React.FC = () => {
 
         {/* Desktop-only Right Pane: Latest News <-> Full Graph View */}
         <div
-          className={`hidden md:block min-h-0 h-full overflow-hidden ${
-            isGraphExpanded ? 'md:col-span-12' : 'md:col-span-6 lg:col-span-7'
+          className={`order-1 min-h-0 overflow-hidden md:order-2 md:block md:h-full ${
+            rightView === 'graph' && activeGraph
+              ? isGraphExpanded ? 'h-full flex-1 md:col-span-12' : 'h-[44%] shrink-0 md:col-span-6 lg:col-span-7'
+              : 'hidden md:col-span-6 lg:col-span-7'
           }`}
         >
           {rightView === 'graph' && activeGraph ? (
             <GraphCanvas
               graph={activeGraph}
+              fullGraphNodeCount={fullGraphNodeCount}
               onSelectNode={(slug) => setActiveDossierSlug(slug)}
               onBackToNews={handleBackToNews}
               onLoadFullGraph={handleLoadFullGraph}
@@ -198,6 +202,7 @@ export const ShieldTerminal: React.FC = () => {
             />
           ) : (
             <LatestNews
+              fullGraphNodeCount={fullGraphNodeCount}
               onOpenDossier={(slug) => setActiveDossierSlug(slug)}
               onRunQuery={submitQuestion}
               onLoadFullGraph={handleLoadFullGraph}

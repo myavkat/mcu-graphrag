@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useId, useRef, useState } from 'react';
 import {
   ZoomIn,
   ZoomOut,
@@ -16,6 +16,7 @@ import { soundEngine } from '../lib/sound';
 
 interface GraphCanvasProps {
   graph: GraphData;
+  fullGraphNodeCount: number | null;
   onSelectNode: (slug: string) => void;
   onBackToNews: () => void;
   onLoadFullGraph: () => void;
@@ -169,7 +170,7 @@ function computeInitialLayout(graph: GraphData, width: number, height: number): 
       return;
     }
     if (isLarge) {
-      // 3 concentric rings so all 45 nodes start well-separated
+      // Concentric rings for initial placement
       const ringSpec =
         idx < 8
           ? { r: 210, i: idx, count: 8 }
@@ -321,6 +322,7 @@ function getNodeRingClass(label: EntityLabel, isDeadpool: boolean): string {
 
 export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   graph,
+  fullGraphNodeCount,
   onSelectNode,
   onBackToNews,
   onLoadFullGraph,
@@ -328,6 +330,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   isGraphExpanded = false,
   onToggleExpand,
 }) => {
+  const arrowId = `graph-arrow-${useId().replace(/:/g, '')}`;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [nodes, setNodes] = useState<PositionedNode[]>([]);
   const nodesRef = useRef<PositionedNode[]>([]);
@@ -895,16 +898,6 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     return m;
   }, [nodes]);
 
-  const connectedToHovered = useMemo(() => {
-    if (!hoveredSlug) return null;
-    const s = new Set<string>([hoveredSlug]);
-    for (const e of graph.edges) {
-      if (e.source === hoveredSlug) s.add(e.target);
-      if (e.target === hoveredSlug) s.add(e.source);
-    }
-    return s;
-  }, [hoveredSlug, graph.edges]);
-
   // Deterministic symmetric lane per edge: group by canonical unordered pair,
   // order each group stably, then spread the slots evenly around zero.
   const edgeLanes = useMemo(() => {
@@ -937,14 +930,23 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     return lanes;
   }, [graph.edges]);
 
+  const edgeCurves = useMemo(() => graph.edges.map((edge, index) => {
+    const source = nodeMap.get(edge.source);
+    const target = nodeMap.get(edge.target);
+    return source && target ? computeEdgeCurve(
+      source.x, source.y, target.x, target.y,
+      edgeLanes[index] ?? 0, edge.source < edge.target
+    ) : null;
+  }), [graph.edges, nodeMap, edgeLanes]);
+
   // Memoised layers: panning/pinching only re-renders the transform wrapper,
-  // not the ~45 nodes and every edge.
+  // not every node and edge.
   const edgeLayer = useMemo(
     () => (
       <svg className="pointer-events-none absolute inset-0 overflow-visible" width="1" height="1">
         <defs>
           <marker
-            id="arrow-explicit"
+            id={arrowId}
             viewBox="0 0 10 10"
             refX="32"
             refY="5"
@@ -964,29 +966,22 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           const isHighlighted =
             !hoveredSlug || edge.source === hoveredSlug || edge.target === hoveredSlug;
 
-          const lane = edgeLanes[edgeIndex] ?? 0;
-          const curve = computeEdgeCurve(
-            s.x,
-            s.y,
-            t.x,
-            t.y,
-            lane,
-            edge.source < edge.target
-          );
+          const curve = edgeCurves[edgeIndex];
+          if (!curve) return null;
 
           return (
-            <g key={edge.id} opacity={isHighlighted ? 0.95 : 0.16}>
+            <g key={edge.id} opacity={isHighlighted ? 0.85 : 0.4}>
               <path
                 d={curve.d}
                 fill="none"
-                stroke={edge.inferred ? '#f59e0b' : '#38bdf8'}
+                stroke={edge.properties.source === 'wikidata' ? '#34d399' : edge.inferred ? '#f59e0b' : '#38bdf8'}
                 strokeWidth={hoveredSlug && isHighlighted ? 2.4 : 1.6}
                 strokeDasharray={edge.inferred ? '7 5' : 'none'}
-                className={edge.inferred ? 'animate-edge-flow' : ''}
-                markerEnd={edge.inferred ? undefined : 'url(#arrow-explicit)'}
+
+                markerEnd={edge.inferred ? undefined : `url(#${arrowId})`}
               />
 
-              {/* Edge Label Pill (always show on subgraphs; on dense 45-node graph show on hover) */}
+              {/* Edge Label Pill (always show on subgraphs; on dense graphs show on hover) */}
               {(graph.edges.length <= 30 || (hoveredSlug && isHighlighted)) && (
                 <g transform={`translate(${curve.labelX}, ${curve.labelY})`}>
                   <rect
@@ -1018,13 +1013,12 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         })}
       </svg>
     ),
-    [edgeLanes, graph.edges, nodeMap, hoveredSlug]
+    [arrowId, edgeCurves, graph.edges, nodeMap, hoveredSlug]
   );
 
   const nodeLayer = useMemo(
     () =>
       nodes.map((node) => {
-        const dimmed = connectedToHovered && !connectedToHovered.has(node.slug);
         return (
           <div
             key={node.slug}
@@ -1037,13 +1031,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
             }}
             onMouseEnter={() => handleNodeEnter(node.slug)}
             onMouseLeave={handleNodeLeave}
-            className={`group absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-opacity duration-200 ${
-              dimmed ? 'opacity-25' : 'opacity-100'
-            }`}
+            className="group absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer"
           >
             {/* Portrait Ring centered at exact (node.x, node.y) */}
             <div
-              className={`relative h-14 w-14 rounded-full border-2 bg-slate-950 p-0.5 transition-transform duration-200 group-hover:scale-110 ${getNodeRingClass(
+              className={`relative h-14 w-14 rounded-full border-2 bg-slate-950 p-0.5 transition-transform duration-200  ${getNodeRingClass(
                 node.label,
                 node.isDeadpool
               )}`}
@@ -1067,7 +1059,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
             {/* Name + Type Tag positioned cleanly BELOW the circle without shifting the circle's center */}
             <div
-              className={`pointer-events-none absolute top-full left-1/2 mt-1.5 -translate-x-1/2 flex flex-col items-center border px-2 py-0.5 backdrop-blur-md transition-colors ${
+              className={`pointer-events-none absolute top-full left-1/2 mt-1.5 -translate-x-1/2 flex flex-col items-center border px-2 py-0.5 transition-colors ${
                 node.isDeadpool
                   ? 'border-red-500/60 bg-red-950/85 text-red-100'
                   : 'border-sky-400/40 bg-slate-950/85 text-sky-50 group-hover:border-sky-300'
@@ -1087,7 +1079,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           </div>
         );
       }),
-    [nodes, connectedToHovered, handleNodeEnter, handleNodeLeave]
+    [nodes, handleNodeEnter, handleNodeLeave]
   );
 
   return (
@@ -1120,15 +1112,15 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               <span className="inline-block h-0.5 w-5 border-b-2 border-dashed border-amber-400" />
               INFERRED
             </span>
-            <span className="flex items-center gap-1.5 text-red-400">
-              <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
-              TEMPAD LEAK
+            <span className="flex items-center gap-1.5 text-emerald-300">
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
+              WIKIDATA
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          {graph.nodes.length < 40 && (
+          {(fullGraphNodeCount === null || graph.nodes.length < fullGraphNodeCount) && (
             <button
               type="button"
               onClick={() => {
@@ -1138,8 +1130,8 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               className="flex min-h-8 items-center gap-1.5 border border-sky-400/35 bg-sky-500/10 px-2 py-1.5 font-mono-tech text-[10px] tracking-wider text-sky-200 uppercase transition hover:border-sky-300 hover:bg-sky-500/20 sm:px-2.5 cursor-pointer"
             >
               <Database className="h-3 w-3" />
-              <span className="sm:hidden">ALL 45</span>
-              <span className="hidden sm:inline">ALL 45 NODES</span>
+              <span className="sm:hidden">ALL</span>
+              <span className="hidden sm:inline">FULL GRAPH</span>
             </button>
           )}
           <button
@@ -1166,6 +1158,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         </div>
       </div>
 
+      {graph.warning && <p role="status" className="px-4 py-2 text-xs text-amber-300">{graph.warning}</p>}
       {/* Interactive Pan/Pinch/Zoom Canvas */}
       <div
         ref={containerRef}

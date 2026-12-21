@@ -4,7 +4,8 @@ import {
   resolveSlugToNode,
   toGraphNode,
 } from '../../../lib/dossiers';
-import { fetchNodeDossierFromNeo4j } from '../../../lib/neo4j';
+import { fetchNodeDossierFromNeo4j, getEntityCatalog } from '../../../lib/neo4j';
+import { DOMAIN_LABELS, makeNodeSlug } from '../../../lib/types';
 import { checkApiRateLimit, getClientIp } from '../../../lib/rateLimit';
 import type { DossierPayload } from '../../../lib/types';
 
@@ -32,21 +33,20 @@ export const GET: APIRoute = async ({ params, request, clientAddress }) => {
   const slug = (params.slug || '').trim().toLowerCase();
   const staticEntry = resolveSlugToNode(slug);
 
-  if (!staticEntry) {
-    return new Response(JSON.stringify({ error: `Unknown dossier slug: ${slug}` }), {
-      status: 404,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const profile = getDossierProfile(staticEntry);
-
   try {
-    const live = await fetchNodeDossierFromNeo4j(staticEntry.name, staticEntry.label);
+    const catalog = await getEntityCatalog();
+    const entry = catalog.find((item) => {
+      const label = DOMAIN_LABELS.find((l) => item.labels.includes(l));
+      return label && makeNodeSlug(label, item.name) === slug;
+    });
+    const label = entry && DOMAIN_LABELS.find((l) => entry.labels.includes(l));
+    const live = entry && label
+      ? await fetchNodeDossierFromNeo4j(entry.name, label)
+      : null;
     if (live) {
       const payload: DossierPayload = {
         node: live.node,
-        profile,
+        profile: getDossierProfile(live.node),
         relations: live.relations,
         source: 'neo4j',
       };
@@ -56,11 +56,22 @@ export const GET: APIRoute = async ({ params, request, clientAddress }) => {
     }
   } catch {
     // Graceful fallback to static snapshot if Neo4j is unreachable
+    if (!staticEntry) {
+      return new Response(JSON.stringify({ error: 'Live dossier temporarily unavailable. Please retry.' }), {
+        status: 503, headers: { 'Content-Type': 'application/json' },
+      });
+    }
+  }
+
+  if (!staticEntry) {
+    return new Response(JSON.stringify({ error: 'Dossier not found.' }), {
+      status: 404, headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   const fallbackPayload: DossierPayload = {
     node: toGraphNode(staticEntry),
-    profile,
+    profile: getDossierProfile(staticEntry),
     relations: [],
     source: 'fallback',
   };

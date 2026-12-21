@@ -53,10 +53,12 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     setLoading(true);
+    setData(null);
     setError(null);
 
-    fetch(`/api/dossier/${encodeURIComponent(slug)}`)
+    fetch(`/api/dossier/${encodeURIComponent(slug)}`, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Failed to load dossier (${res.status})`);
         return (await res.json()) as DossierPayload;
@@ -74,6 +76,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [slug]);
 
@@ -92,7 +95,8 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
   const isDeadpool = data?.node.isDeadpool ?? false;
 
-  const explicitRelations = (data?.relations || []).filter((r) => !r.inferred);
+  const explicitRelations = (data?.relations || []).filter((r) => !r.inferred && r.properties.source !== 'wikidata');
+  const wikidataRelations = (data?.relations || []).filter((r) => r.properties.source === 'wikidata');
   const inferredRelations = (data?.relations || []).filter((r) => r.inferred);
 
   const renderRelationChip = (rel: DossierRelation, idx: number) => {
@@ -105,7 +109,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
         onMouseEnter={() => soundEngine.play('ui_hover', { volume: 0.55 })}
         className={`group flex items-center justify-between gap-2.5 border p-2 text-left transition cursor-pointer hud-chamfer-sm ${
           isTempadLeak
-            ? 'border-red-500/55 bg-red-950/30 hover:border-red-400 hover:bg-red-950/50 animate-tempad-glitch'
+            ? 'border-red-500/55 bg-red-950/30 hover:border-red-400 hover:bg-red-950/50'
             : isDeadpool
               ? 'border-red-500/35 bg-red-950/25 hover:border-red-400 hover:bg-red-900/35'
               : rel.inferred
@@ -452,7 +456,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                           key={key}
                           className={`flex flex-col justify-between border px-3 py-2 ${
                             isActorLeak
-                              ? 'border-red-500/55 bg-red-950/35 animate-tempad-glitch'
+                              ? 'border-red-500/55 bg-red-950/35'
                               : isDeadpool
                                 ? 'border-red-500/25 bg-black/35'
                                 : 'border-sky-400/20 bg-slate-950/60'
@@ -547,6 +551,16 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 )}
 
                 {/* Inferred Relationships */}
+                {wikidataRelations.length > 0 && (
+                  <div className="space-y-2.5">
+                    <h3 className="font-mono-tech text-[11px] tracking-[0.2em] text-emerald-300 uppercase">
+                      WIKIDATA RELATIONSHIPS ({wikidataRelations.length})
+                    </h3>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {wikidataRelations.map((rel, idx) => renderRelationChip(rel, idx))}
+                    </div>
+                  </div>
+                )}
                 {inferredRelations.length > 0 && (
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2 font-mono-tech text-[11px] tracking-[0.2em] text-amber-300 uppercase">

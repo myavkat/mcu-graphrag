@@ -502,7 +502,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
            AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
          RETURN labels(startNode(r)) AS sLabels, properties(startNode(r)) AS sProps,
                 labels(endNode(r)) AS eLabels, properties(endNode(r)) AS eProps,
-                type(r) AS rType, properties(r) AS rProps
+                type(r) AS rType, elementId(r) AS rId, properties(r) AS rProps
          LIMIT 24`,
         { names: entityNames },
         { timeout: 15000 }
@@ -522,7 +522,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
         const rType = String(r.get('rType'));
         const rProps = (toNative(r.get('rProps')) as Record<string, unknown>) || {};
         const inferred = Boolean(rProps.inferred);
-        const edgeId = `${sNode.slug}-${rType}-${eNode.slug}`;
+        const edgeId = String(r.get('rId'));
         edgeMap.set(edgeId, {
           id: edgeId,
           source: sNode.slug,
@@ -543,7 +543,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
            AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
          RETURN labels(a) AS sLabels, properties(a) AS sProps,
                 labels(b) AS eLabels, properties(b) AS eProps,
-                type(r) AS rType, properties(r) AS rProps`,
+                type(r) AS rType, elementId(r) AS rId, properties(r) AS rProps`,
         { names: entityNames },
         { timeout: 15000 }
       );
@@ -562,7 +562,7 @@ export async function fetchSubgraphByNames(entityNames: string[]): Promise<Graph
         const rType = String(r.get('rType'));
         const rProps = (toNative(r.get('rProps')) as Record<string, unknown>) || {};
         const inferred = Boolean(rProps.inferred);
-        const edgeId = `${sNode.slug}-${rType}-${eNode.slug}`;
+        const edgeId = String(r.get('rId'));
         edgeMap.set(edgeId, {
           id: edgeId,
           source: sNode.slug,
@@ -701,7 +701,7 @@ export async function fetchFullGraphFromNeo4j(): Promise<GraphData> {
          AND any(l IN labels(b) WHERE l IN ${JSON.stringify(CHATBOT_CONFIG.labels)})
        RETURN labels(a) AS sLabels, properties(a) AS sProps,
               labels(b) AS eLabels, properties(b) AS eProps,
-              type(r) AS rType, properties(r) AS rProps`,
+              type(r) AS rType, elementId(r) AS rId, properties(r) AS rProps`,
       {},
       { timeout: 15000 }
     );
@@ -719,7 +719,7 @@ export async function fetchFullGraphFromNeo4j(): Promise<GraphData> {
       const rType = String(r.get('rType'));
       const rProps = (toNative(r.get('rProps')) as Record<string, unknown>) || {};
       edges.push({
-        id: `${sNode.slug}-${rType}-${eNode.slug}`,
+        id: String(r.get('rId')),
         source: sNode.slug,
         target: eNode.slug,
         type: rType,

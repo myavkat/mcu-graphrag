@@ -27,6 +27,12 @@ export function makeNodeSlug(label: string, name: string): string {
     if (normalizedLabel === 'film') return 'guardians-of-the-galaxy-film';
     if (normalizedLabel === 'organization') return 'guardians-of-the-galaxy-org';
   }
+  if (base === 'loki') {
+    return label === 'Series' ? 'loki-series' : 'loki';
+  }
+  if (label === 'Organization' && ['guardians-of-the-galaxy', 'thunderbolts'].includes(base)) {
+    return `${base}-organization`;
+  }
   return base;
 }
 
@@ -55,6 +61,8 @@ export interface GraphEdge {
 export interface GraphData {
   nodes: GraphNode[];
   edges: GraphEdge[];
+  source?: 'neo4j' | 'fallback';
+  warning?: string;
 }
 
 export type ToolCallStatus =
